@@ -1,0 +1,4302 @@
+<!doctype html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProFit Gym - Premium Fitness</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: #0a0a0a;
+      }
+      .app-shell {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 30px rgba(255, 87, 34, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 60px rgba(255, 87, 34, 0.4);
+        }
+      }
+      .anim-fade-up {
+        animation: fadeUp 0.6s ease-out forwards;
+      }
+      .anim-fade-up-d1 {
+        animation: fadeUp 0.6s ease-out 0.1s forwards;
+        opacity: 0;
+      }
+      .anim-fade-up-d2 {
+        animation: fadeUp 0.6s ease-out 0.2s forwards;
+        opacity: 0;
+      }
+      .anim-fade-up-d3 {
+        animation: fadeUp 0.6s ease-out 0.3s forwards;
+        opacity: 0;
+      }
+      .anim-slide-in {
+        animation: slideIn 0.4s ease-out forwards;
+      }
+      .anim-pulse {
+        animation: pulseGlow 3s ease-in-out infinite;
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+      .card-hover:hover {
+        transform: translateY(-8px);
+      }
+      .nav-link {
+        position: relative;
+        color: #ccc;
+        transition: all 0.3s;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #ff5722;
+        transition: width 0.3s;
+      }
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+      .nav-link.active {
+        color: #ff5722;
+      }
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        padding: 14px 20px;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        animation: slideIn 0.3s ease-out;
+        max-width: 400px;
+      }
+      .toast-success {
+        background: #4caf50;
+      }
+      .toast-error {
+        background: #f44336;
+      }
+      .toast-info {
+        background: #ff5722;
+      }
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-content {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 16px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 85%;
+        overflow-y: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+      }
+      .modal-overlay.show .modal-content {
+        transform: scale(1);
+      }
+      .chatbot {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 500;
+        width: 380px;
+        height: 500px;
+        background: #1a1a1a;
+        border-radius: 16px;
+        border: 1px solid #333;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+      .chatbot.collapsed {
+        height: 60px;
+      }
+      .chatbot-header {
+        background: linear-gradient(135deg, #ff5722, #ff7043);
+        padding: 16px;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+      }
+      .chatbot.collapsed .chatbot-header {
+        border-radius: 16px;
+      }
+      .chatbot-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .chatbot-input {
+        padding: 12px;
+        border-top: 1px solid #333;
+        display: flex;
+        gap: 8px;
+      }
+      .chatbot.collapsed .chatbot-messages,
+      .chatbot.collapsed .chatbot-input {
+        display: none;
+      }
+      .msg-user {
+        display: flex;
+        justify-content: flex-end;
+      }
+      .msg-bot {
+        display: flex;
+        justify-content: flex-start;
+      }
+      .msg-bubble {
+        max-width: 85%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .msg-user .msg-bubble {
+        background: #ff5722;
+        color: #fff;
+        border-radius: 10px 2px 10px 10px;
+      }
+      .msg-bot .msg-bubble {
+        background: #2a2a2a;
+        color: #ccc;
+        border-radius: 2px 10px 10px 10px;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="date"],
+      textarea,
+      select {
+        background: #2a2a2a;
+        border: 1px solid #444;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-family: "Poppins", sans-serif;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #ff5722;
+        box-shadow: 0 0 0 2px rgba(255, 87, 34, 0.2);
+      }
+      .btn-primary {
+        background: #ff5722;
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: "Poppins", sans-serif;
+      }
+      .btn-primary:hover {
+        background: #e64a19;
+        transform: translateY(-2px);
+      }
+      .btn-secondary {
+        background: #2a2a2a;
+        color: #ff5722;
+        border: 1px solid #ff5722;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-family: "Poppins", sans-serif;
+      }
+      .btn-secondary:hover {
+        background: #ff5722;
+        color: #fff;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a1a1a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #444;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #666;
+      }
+    </style>
+    <style>
+      body {
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body class="text-white">
+    <div class="app-shell w-full" id="appShell">
+      <div class="toast-container" id="toastContainer"></div>
+      <!-- NAVIGATION -->
+      <nav
+        class="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-md border-b border-white/10"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <div
+              class="flex items-center gap-3 cursor-pointer"
+              onclick="navigateTo('home')"
+            >
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-orange-600 to-red-600 rounded-lg flex items-center justify-center"
+              >
+                <i data-lucide="dumbbell" class="w-6 h-6 text-white"></i>
+              </div>
+              <span class="font-bold text-xl tracking-tight" id="gymName"
+                >ProFit Gym</span
+              >
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+              <button
+                class="nav-link active"
+                data-nav="home"
+                onclick="navigateTo('home')"
+              >
+                Home
+              </button>
+              <button
+                class="nav-link"
+                data-nav="classes"
+                onclick="navigateTo('classes')"
+              >
+                Classes
+              </button>
+              <button
+                class="nav-link"
+                data-nav="trainers"
+                onclick="navigateTo('trainers')"
+              >
+                Trainers
+              </button>
+              <button
+                class="nav-link"
+                data-nav="membership"
+                onclick="navigateTo('membership')"
+              >
+                Membership
+              </button>
+              <button
+                class="nav-link"
+                data-nav="gallery"
+                onclick="navigateTo('gallery')"
+              >
+                Gallery
+              </button>
+              <button
+                class="nav-link"
+                data-nav="contact"
+                onclick="navigateTo('contact')"
+              >
+                Contact
+              </button>
+            </div>
+            <div class="flex items-center gap-4">
+              <button
+                class="btn-primary text-sm px-5 py-2"
+                onclick="showJoinModal()"
+              >
+                Join Now
+              </button>
+              <button class="md:hidden text-white" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+              </button>
+            </div>
+          </div>
+          <div
+            class="hidden md:hidden border-t border-white/10"
+            id="mobileMenu"
+          >
+            <div class="px-4 py-3 space-y-2">
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('home');
+                  toggleMobileMenu();
+                "
+              >
+                Home
+              </button>
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('classes');
+                  toggleMobileMenu();
+                "
+              >
+                Classes
+              </button>
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('trainers');
+                  toggleMobileMenu();
+                "
+              >
+                Trainers
+              </button>
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('membership');
+                  toggleMobileMenu();
+                "
+              >
+                Membership
+              </button>
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('gallery');
+                  toggleMobileMenu();
+                "
+              >
+                Gallery
+              </button>
+              <button
+                class="block w-full text-left px-3 py-2 hover:text-orange-500 transition"
+                onclick="
+                  navigateTo('contact');
+                  toggleMobileMenu();
+                "
+              >
+                Contact
+              </button>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <!-- PAGE: HOME -->
+      <section id="page-home" class="page-section pt-16">
+        <!-- HERO BANNER -->
+        <div
+          class="relative min-h-screen flex items-center overflow-hidden bg-gradient-to-br from-black via-gray-900 to-black pt-16"
+        >
+          <div
+            class="absolute inset-0 bg-gradient-to-r from-orange-600/5 via-transparent to-orange-600/5"
+          ></div>
+          <div
+            class="absolute top-40 right-0 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute bottom-0 left-0 w-80 h-80 bg-red-600/10 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full"
+          >
+            <div class="max-w-3xl">
+              <div
+                class="anim-fade-up inline-flex items-center gap-2 px-4 py-2 bg-orange-600/10 border border-orange-600/30 rounded-full text-orange-400 text-sm font-semibold mb-6"
+              >
+                <span class="w-2 h-2 bg-orange-500 rounded-full"></span> PREMIUM
+                FITNESS FACILITY
+              </div>
+              <h1
+                class="anim-fade-up-d1 text-5xl sm:text-6xl lg:text-7xl font-black leading-tight tracking-tight"
+                id="heroHeading"
+              >
+                Transform Your Body<br /><span
+                  class="bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent"
+                  >Today</span
+                >
+              </h1>
+              <p
+                class="anim-fade-up-d2 mt-6 text-gray-400 text-lg max-w-2xl leading-relaxed"
+                id="heroSubtext"
+              >
+                Experience world-class fitness facilities, expert trainers, and
+                a supportive community. Your transformation starts now.
+              </p>
+              <div class="anim-fade-up-d3 mt-10 flex flex-wrap gap-4">
+                <button
+                  class="btn-primary px-8 py-4 text-lg anim-pulse"
+                  onclick="showJoinModal()"
+                  id="ctaPrimary"
+                >
+                  Join Now
+                </button>
+                <button
+                  class="btn-secondary px-8 py-4 text-lg flex items-center gap-2"
+                  onclick="navigateTo('classes')"
+                  id="ctaSecondary"
+                >
+                  <i data-lucide="calendar" class="w-5 h-5"></i> Book Free Trial
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- STATS -->
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 pb-20"
+        >
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 text-center card-hover"
+            >
+              <div class="text-3xl font-bold text-orange-500 mb-2">15+</div>
+              <div class="text-sm text-gray-400">Expert Trainers</div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 text-center card-hover"
+            >
+              <div class="text-3xl font-bold text-orange-500 mb-2">50+</div>
+              <div class="text-sm text-gray-400">Weekly Classes</div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 text-center card-hover"
+            >
+              <div class="text-3xl font-bold text-orange-500 mb-2">5K+</div>
+              <div class="text-sm text-gray-400">Active Members</div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 text-center card-hover"
+            >
+              <div class="text-3xl font-bold text-orange-500 mb-2">24/7</div>
+              <div class="text-sm text-gray-400">Facility Access</div>
+            </div>
+          </div>
+        </div>
+        <!-- FEATURES -->
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 bg-gradient-to-b from-white/5 to-transparent"
+        >
+          <h2 class="text-4xl font-black text-center mb-4">
+            Why Choose ProFit?
+          </h2>
+          <p class="text-center text-gray-400 mb-16 max-w-2xl mx-auto">
+            Everything you need for your fitness journey in one place
+          </p>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 card-hover"
+            >
+              <div
+                class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="users" class="w-6 h-6 text-orange-500"></i>
+              </div>
+              <h3 class="font-bold text-lg mb-2">Expert Trainers</h3>
+              <p class="text-gray-400 text-sm">
+                Certified professionals ready to guide you
+              </p>
+            </div>
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 card-hover"
+            >
+              <div
+                class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="activity" class="w-6 h-6 text-orange-500"></i>
+              </div>
+              <h3 class="font-bold text-lg mb-2">Group Classes</h3>
+              <p class="text-gray-400 text-sm">
+                From yoga to HIIT - something for everyone
+              </p>
+            </div>
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-6 card-hover"
+            >
+              <div
+                class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="medal" class="w-6 h-6 text-orange-500"></i>
+              </div>
+              <h3 class="font-bold text-lg mb-2">Results Guaranteed</h3>
+              <p class="text-gray-400 text-sm">
+                See transformations in 90 days or your money back
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- TESTIMONIALS -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <h2 class="text-4xl font-black text-center mb-4">
+            Member Success Stories
+          </h2>
+          <p class="text-center text-gray-400 mb-16 max-w-2xl mx-auto">
+            Real transformations from our amazing community
+          </p>
+          <div class="grid md:grid-cols-3 gap-6">
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-4">
+                "Lost 30 lbs in 4 months! The trainers are amazing and the
+                atmosphere is so motivating."
+              </p>
+              <p class="text-sm font-semibold">— Sarah M.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-4">
+                "Best decision ever! The facilities are top-notch and the
+                community is so supportive."
+              </p>
+              <p class="text-sm font-semibold">— James K.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-4">
+                "The personal training sessions changed my life. Highly
+                recommend!"
+              </p>
+              <p class="text-sm font-semibold">— Emily R.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: CLASSES -->
+      <section id="page-classes" class="page-section pt-32 pb-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl font-black mb-2">Class Schedule</h1>
+          <p class="text-gray-400 mb-10">
+            Find the perfect class for your fitness goals
+          </p>
+          <div
+            class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden"
+          >
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-orange-600/10 border-b border-white/10">
+                  <tr>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Time
+                    </th>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Monday
+                    </th>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Tuesday
+                    </th>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Wednesday
+                    </th>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Thursday
+                    </th>
+                    <th
+                      class="px-6 py-4 text-left font-semibold text-orange-500"
+                    >
+                      Friday
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/10">
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="px-6 py-4 font-semibold">6:00 AM</td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm font-semibold"
+                        >HIIT Boot Camp<br /><small
+                          class="font-normal text-gray-500"
+                          >John D.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-green-600/20 text-green-400 rounded-full text-sm font-semibold"
+                        >Yoga Flow<br /><small class="font-normal text-gray-500"
+                          >Lisa M.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm font-semibold"
+                        >HIIT Boot Camp<br /><small
+                          class="font-normal text-gray-500"
+                          >John D.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full text-sm font-semibold"
+                        >Strength Train<br /><small
+                          class="font-normal text-gray-500"
+                          >Mike T.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-green-600/20 text-green-400 rounded-full text-sm font-semibold"
+                        >Yoga Flow<br /><small class="font-normal text-gray-500"
+                          >Lisa M.</small
+                        ></span
+                      >
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="px-6 py-4 font-semibold">9:00 AM</td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-pink-600/20 text-pink-400 rounded-full text-sm font-semibold"
+                        >Zumba<br /><small class="font-normal text-gray-500"
+                          >Sarah C.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full text-sm font-semibold"
+                        >Strength Train<br /><small
+                          class="font-normal text-gray-500"
+                          >Mike T.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-pink-600/20 text-pink-400 rounded-full text-sm font-semibold"
+                        >Zumba<br /><small class="font-normal text-gray-500"
+                          >Sarah C.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-green-600/20 text-green-400 rounded-full text-sm font-semibold"
+                        >Yoga Flow<br /><small class="font-normal text-gray-500"
+                          >Lisa M.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm font-semibold"
+                        >HIIT Boot Camp<br /><small
+                          class="font-normal text-gray-500"
+                          >John D.</small
+                        ></span
+                      >
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-white/5 transition">
+                    <td class="px-6 py-4 font-semibold">6:00 PM</td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full text-sm font-semibold"
+                        >Strength Train<br /><small
+                          class="font-normal text-gray-500"
+                          >Mike T.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-pink-600/20 text-pink-400 rounded-full text-sm font-semibold"
+                        >Zumba<br /><small class="font-normal text-gray-500"
+                          >Sarah C.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-blue-600/20 text-blue-400 rounded-full text-sm font-semibold"
+                        >HIIT Boot Camp<br /><small
+                          class="font-normal text-gray-500"
+                          >John D.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-pink-600/20 text-pink-400 rounded-full text-sm font-semibold"
+                        >Zumba<br /><small class="font-normal text-gray-500"
+                          >Sarah C.</small
+                        ></span
+                      >
+                    </td>
+                    <td class="px-6 py-4">
+                      <span
+                        class="px-3 py-1 bg-purple-600/20 text-purple-400 rounded-full text-sm font-semibold"
+                        >Strength Train<br /><small
+                          class="font-normal text-gray-500"
+                          >Mike T.</small
+                        ></span
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <!-- QUICK BOOKING -->
+          <div class="mt-16 bg-white/5 border border-white/10 rounded-2xl p-8">
+            <h2 class="text-2xl font-bold mb-6">Book a Class</h2>
+            <form onsubmit="bookClass(event)" class="space-y-4">
+              <div class="grid md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold mb-2"
+                    >Class Name</label
+                  >
+                  <select required class="w-full">
+                    <option>HIIT Boot Camp</option>
+                    <option>Yoga Flow</option>
+                    <option>Strength Training</option>
+                    <option>Zumba</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2">Date</label>
+                  <input type="date" required class="w-full" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold mb-2"
+                    >Your Name</label
+                  >
+                  <input
+                    type="text"
+                    required
+                    placeholder="John Doe"
+                    class="w-full"
+                  />
+                </div>
+              </div>
+              <button type="submit" class="btn-primary w-full">Book Now</button>
+            </form>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: TRAINERS -->
+      <section id="page-trainers" class="page-section pt-32 pb-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl font-black mb-2">Our Expert Trainers</h1>
+          <p class="text-gray-400 mb-16">
+            Meet the professionals who will transform your fitness journey
+          </p>
+          <div class="grid md:grid-cols-3 gap-8">
+            <!-- Trainer 1 -->
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden card-hover group"
+            >
+              <div
+                class="h-64 bg-gradient-to-br from-blue-600/20 to-blue-600/5 flex items-center justify-center"
+              >
+                <div
+                  class="w-24 h-24 bg-blue-600/20 rounded-full flex items-center justify-center"
+                >
+                  <i data-lucide="user" class="w-12 h-12 text-blue-500"></i>
+                </div>
+              </div>
+              <div class="p-6">
+                <h3 class="font-bold text-xl mb-1">Mike Thompson</h3>
+                <p class="text-orange-500 font-semibold text-sm mb-3">
+                  Strength &amp; Conditioning Coach
+                </p>
+                <p class="text-gray-400 text-sm mb-4">
+                  15+ years experience. Specializes in muscle building and
+                  powerlifting.
+                </p>
+                <div class="space-y-2 mb-4">
+                  <p class="text-sm">
+                    <strong>Certifications:</strong> NASM-CPT, ISSA-CES
+                  </p>
+                  <p class="text-sm">
+                    <strong>Specialties:</strong> Bodybuilding, Strength
+                    Training
+                  </p>
+                </div>
+                <button
+                  class="btn-secondary w-full"
+                  onclick="bookTrainer('Mike Thompson')"
+                >
+                  Book Session
+                </button>
+              </div>
+            </div>
+            <!-- Trainer 2 -->
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden card-hover group"
+            >
+              <div
+                class="h-64 bg-gradient-to-br from-green-600/20 to-green-600/5 flex items-center justify-center"
+              >
+                <div
+                  class="w-24 h-24 bg-green-600/20 rounded-full flex items-center justify-center"
+                >
+                  <i data-lucide="user" class="w-12 h-12 text-green-500"></i>
+                </div>
+              </div>
+              <div class="p-6">
+                <h3 class="font-bold text-xl mb-1">Lisa Martinez</h3>
+                <p class="text-orange-500 font-semibold text-sm mb-3">
+                  Yoga &amp; Flexibility Instructor
+                </p>
+                <p class="text-gray-400 text-sm mb-4">
+                  12+ years teaching yoga and mindfulness practices worldwide.
+                </p>
+                <div class="space-y-2 mb-4">
+                  <p class="text-sm">
+                    <strong>Certifications:</strong> RYT-500, Pilates Mat
+                  </p>
+                  <p class="text-sm">
+                    <strong>Specialties:</strong> Yoga, Flexibility, Recovery
+                  </p>
+                </div>
+                <button
+                  class="btn-secondary w-full"
+                  onclick="bookTrainer('Lisa Martinez')"
+                >
+                  Book Session
+                </button>
+              </div>
+            </div>
+            <!-- Trainer 3 -->
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl overflow-hidden card-hover group"
+            >
+              <div
+                class="h-64 bg-gradient-to-br from-red-600/20 to-red-600/5 flex items-center justify-center"
+              >
+                <div
+                  class="w-24 h-24 bg-red-600/20 rounded-full flex items-center justify-center"
+                >
+                  <i data-lucide="user" class="w-12 h-12 text-red-500"></i>
+                </div>
+              </div>
+              <div class="p-6">
+                <h3 class="font-bold text-xl mb-1">John Davis</h3>
+                <p class="text-orange-500 font-semibold text-sm mb-3">
+                  HIIT &amp; Cardio Specialist
+                </p>
+                <p class="text-gray-400 text-sm mb-4">
+                  8+ years experience in high-intensity training and fat loss.
+                </p>
+                <div class="space-y-2 mb-4">
+                  <p class="text-sm">
+                    <strong>Certifications:</strong> NASM-CPT, ACE-GFI
+                  </p>
+                  <p class="text-sm">
+                    <strong>Specialties:</strong> HIIT, Cardio, Fat Loss
+                  </p>
+                </div>
+                <button
+                  class="btn-secondary w-full"
+                  onclick="bookTrainer('John Davis')"
+                >
+                  Book Session
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: MEMBERSHIP -->
+      <section id="page-membership" class="page-section pt-32 pb-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl font-black mb-2 text-center">Membership Plans</h1>
+          <p class="text-gray-400 mb-16 text-center">
+            Choose the plan that fits your lifestyle
+          </p>
+          <div class="grid md:grid-cols-3 gap-8">
+            <!-- Basic Plan -->
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-8 card-hover"
+            >
+              <h3 class="text-2xl font-bold mb-2">Basic</h3>
+              <p class="text-gray-400 mb-6">Perfect to get started</p>
+              <div class="text-4xl font-black mb-6">
+                $29<span class="text-lg text-gray-400">/mo</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm">
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Gym Access 24/7
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  All Equipment
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Locker Rooms
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="x" class="w-4 h-4 text-gray-500"></i> Classes
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="x" class="w-4 h-4 text-gray-500"></i> Personal
+                  Training
+                </li>
+              </ul>
+              <button
+                class="btn-secondary w-full"
+                onclick="selectPlan('Basic', 29)"
+              >
+                Choose Plan
+              </button>
+            </div>
+            <!-- Pro Plan (Featured) -->
+            <div
+              class="bg-gradient-to-b from-orange-600/20 to-transparent border-2 border-orange-600 rounded-2xl p-8 card-hover relative -mt-4 md:mt-0"
+            >
+              <div
+                class="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-orange-600 text-white px-4 py-1 rounded-full text-sm font-bold"
+              >
+                MOST POPULAR
+              </div>
+              <h3 class="text-2xl font-bold mb-2">Pro</h3>
+              <p class="text-gray-400 mb-6">Recommended for serious fitness</p>
+              <div class="text-4xl font-black mb-6">
+                $59<span class="text-lg text-gray-400">/mo</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm">
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Gym Access 24/7
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  All Equipment
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Locker Rooms
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Unlimited Classes
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i> 2
+                  PT Sessions/mo
+                </li>
+              </ul>
+              <button
+                class="btn-primary w-full"
+                onclick="selectPlan('Pro', 59)"
+              >
+                Choose Plan
+              </button>
+            </div>
+            <!-- Elite Plan -->
+            <div
+              class="bg-white/5 border border-white/10 rounded-2xl p-8 card-hover"
+            >
+              <h3 class="text-2xl font-bold mb-2">Elite</h3>
+              <p class="text-gray-400 mb-6">Complete transformation package</p>
+              <div class="text-4xl font-black mb-6">
+                $99<span class="text-lg text-gray-400">/mo</span>
+              </div>
+              <ul class="space-y-3 mb-8 text-sm">
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Gym Access 24/7
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  All Equipment
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Locker Rooms
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i>
+                  Unlimited Classes
+                </li>
+                <li class="flex items-center gap-2">
+                  <i data-lucide="check" class="w-4 h-4 text-orange-500"></i> 8
+                  PT Sessions/mo
+                </li>
+              </ul>
+              <button
+                class="btn-secondary w-full"
+                onclick="selectPlan('Elite', 99)"
+              >
+                Choose Plan
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: GALLERY -->
+      <section id="page-gallery" class="page-section pt-32 pb-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl font-black mb-2">
+            Our Facility &amp; Transformations
+          </h1>
+          <p class="text-gray-400 mb-16">
+            State-of-the-art equipment and amazing member results
+          </p>
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Gallery Items -->
+            <div
+              class="h-64 bg-gradient-to-br from-blue-600/20 to-blue-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-blue-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Main Training Floor</p>
+              </div>
+            </div>
+            <div
+              class="h-64 bg-gradient-to-br from-green-600/20 to-green-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-green-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Cardio Equipment</p>
+              </div>
+            </div>
+            <div
+              class="h-64 bg-gradient-to-br from-red-600/20 to-red-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-red-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Free Weights Section</p>
+              </div>
+            </div>
+            <div
+              class="h-64 bg-gradient-to-br from-purple-600/20 to-purple-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-purple-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Transformation Story</p>
+              </div>
+            </div>
+            <div
+              class="h-64 bg-gradient-to-br from-pink-600/20 to-pink-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-pink-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Group Class</p>
+              </div>
+            </div>
+            <div
+              class="h-64 bg-gradient-to-br from-yellow-600/20 to-yellow-600/5 rounded-2xl flex items-center justify-center card-hover cursor-pointer"
+            >
+              <div class="text-center">
+                <i
+                  data-lucide="image"
+                  class="w-16 h-16 text-yellow-500/40 mx-auto mb-2"
+                ></i>
+                <p class="text-gray-500">Member Celebration</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: CONTACT -->
+      <section id="page-contact" class="page-section pt-32 pb-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 class="text-4xl font-black mb-2">Contact Us</h1>
+          <p class="text-gray-400 mb-16">Get in touch with our team</p>
+          <div class="grid md:grid-cols-2 gap-12">
+            <!-- Contact Form -->
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-8">
+              <h2 class="text-2xl font-bold mb-6">Send us a Message</h2>
+              <form onsubmit="sendInquiry(event)" class="space-y-4">
+                <input
+                  type="text"
+                  placeholder="Your Name"
+                  required
+                  class="w-full"
+                />
+                <input
+                  type="email"
+                  placeholder="Your Email"
+                  required
+                  class="w-full"
+                />
+                <input type="tel" placeholder="Your Phone" class="w-full" />
+                <textarea
+                  placeholder="Your Message"
+                  rows="5"
+                  required
+                  class="w-full"
+                ></textarea>
+                <button type="submit" class="btn-primary w-full">
+                  Send Message
+                </button>
+              </form>
+            </div>
+            <!-- Contact Info -->
+            <div class="space-y-6">
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div class="flex items-start gap-4">
+                  <div
+                    class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center flex-shrink-0"
+                  >
+                    <i data-lucide="phone" class="w-6 h-6 text-orange-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold mb-1">Call Us</h3>
+                    <p class="text-gray-400" id="contactPhone">
+                      +1 (555) 123-4567
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div class="flex items-start gap-4">
+                  <div
+                    class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center flex-shrink-0"
+                  >
+                    <i data-lucide="mail" class="w-6 h-6 text-orange-500"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold mb-1">Email</h3>
+                    <p class="text-gray-400" id="contactEmail">
+                      info@profitgym.com
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <div class="flex items-start gap-4">
+                  <div
+                    class="w-12 h-12 bg-orange-600/20 rounded-xl flex items-center justify-center flex-shrink-0"
+                  >
+                    <i
+                      data-lucide="map-pin"
+                      class="w-6 h-6 text-orange-500"
+                    ></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold mb-1">Location</h3>
+                    <p class="text-gray-400" id="contactAddress">
+                      123 Fitness Ave, City, ST 12345
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-2xl p-6">
+                <h3 class="font-bold mb-4">Hours</h3>
+                <p class="text-gray-400 text-sm">
+                  Monday - Friday: 5:00 AM - 11:00 PM
+                </p>
+                <p class="text-gray-400 text-sm">
+                  Saturday: 6:00 AM - 10:00 PM
+                </p>
+                <p class="text-gray-400 text-sm">Sunday: 7:00 AM - 9:00 PM</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- FOOTER -->
+      <footer class="border-t border-white/10 py-12 bg-black/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div class="flex items-center justify-center gap-2 mb-3">
+            <div
+              class="w-8 h-8 bg-gradient-to-r from-orange-600 to-red-600 rounded-lg flex items-center justify-center"
+            >
+              <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
+            </div>
+            <span class="font-bold text-lg">ProFit Gym</span>
+          </div>
+          <p class="text-gray-600 text-sm">
+            Transform your body. Transform your life.
+          </p>
+          <p class="text-gray-700 text-xs mt-4">
+            © 2024 ProFit Gym. All rights reserved.
+          </p>
+        </div>
+      </footer>
+      <!-- MODALS -->
+      <div class="modal-overlay" id="joinModal">
+        <div class="modal-content">
+          <h2 class="text-2xl font-bold mb-6">Join ProFit Gym Today!</h2>
+          <form onsubmit="submitJoin(event)" class="space-y-4">
+            <input
+              type="text"
+              placeholder="Full Name"
+              required
+              class="w-full"
+            />
+            <input
+              type="email"
+              placeholder="Email Address"
+              required
+              class="w-full"
+            />
+            <input
+              type="tel"
+              placeholder="Phone Number"
+              required
+              class="w-full"
+            />
+            <select required class="w-full">
+              <option>Select Membership Plan</option>
+              <option>Basic - $29/month</option>
+              <option>Pro - $59/month</option>
+              <option>Elite - $99/month</option>
+            </select>
+            <div class="flex gap-3">
+              <button type="submit" class="btn-primary flex-1">Join Now</button>
+              <button
+                type="button"
+                class="btn-secondary flex-1"
+                onclick="closeJoinModal()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <!-- AI CHATBOT -->
+      <div class="chatbot" id="chatbot">
+        <div class="chatbot-header" onclick="toggleChatbot()">
+          <div class="flex items-center gap-2">
+            <i data-lucide="bot" class="w-5 h-5"></i>
+            <span class="font-semibold">ProFit Assistant</span>
+          </div>
+          <button
+            onclick="
+              event.stopPropagation();
+              closeChatbot();
+            "
+            class="hover:bg-white/20 p-1 rounded"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+          <div class="msg-bot">
+            <div class="msg-bubble">
+              Hey there! 👋 I'm ProFit's AI assistant. I can help you with
+              membership info, class schedules, trainer recommendations, and
+              more. How can I help?
+            </div>
+          </div>
+        </div>
+        <div class="chatbot-input">
+          <input
+            type="text"
+            id="chatbotInput"
+            placeholder="Type your message..."
+            class="flex-1"
+          />
+          <button onclick="sendChatbotMessage()" class="btn-primary px-4 py-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Element SDK Configuration
+      const defaultConfig = {
+        gym_name: "ProFit Gym",
+        gym_phone: "+1 (555) 123-4567",
+        gym_email: "info@profitgym.com",
+        gym_address: "123 Fitness Ave, City, ST 12345",
+        hero_heading: "Transform Your Body Today",
+        hero_subtext:
+          "Experience world-class fitness facilities, expert trainers, and a supportive community. Your transformation starts now.",
+        cta_primary: "Join Now",
+        cta_secondary: "Book Free Trial",
+      };
+
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          document.getElementById("gymName").textContent =
+            config.gym_name || defaultConfig.gym_name;
+          document.getElementById("contactPhone").textContent =
+            config.gym_phone || defaultConfig.gym_phone;
+          document.getElementById("contactEmail").textContent =
+            config.gym_email || defaultConfig.gym_email;
+          document.getElementById("contactAddress").textContent =
+            config.gym_address || defaultConfig.gym_address;
+          document.getElementById("heroHeading").textContent =
+            config.hero_heading || defaultConfig.hero_heading;
+          document.getElementById("heroSubtext").textContent =
+            config.hero_subtext || defaultConfig.hero_subtext;
+          document.getElementById("ctaPrimary").textContent =
+            config.cta_primary || defaultConfig.cta_primary;
+          document.getElementById("ctaSecondary").textContent =
+            config.cta_secondary || defaultConfig.cta_secondary;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined,
+        }),
+        mapToEditPanelValues: (config) =>
+          new Map([
+            ["gym_name", config.gym_name || defaultConfig.gym_name],
+            ["gym_phone", config.gym_phone || defaultConfig.gym_phone],
+            ["gym_email", config.gym_email || defaultConfig.gym_email],
+            ["gym_address", config.gym_address || defaultConfig.gym_address],
+            ["hero_heading", config.hero_heading || defaultConfig.hero_heading],
+            ["hero_subtext", config.hero_subtext || defaultConfig.hero_subtext],
+            ["cta_primary", config.cta_primary || defaultConfig.cta_primary],
+            [
+              "cta_secondary",
+              config.cta_secondary || defaultConfig.cta_secondary,
+            ],
+          ]),
+      });
+
+      // Data SDK
+      const dataHandler = {
+        onDataChanged(data) {
+          allLeads = data;
+        },
+      };
+      let allLeads = [];
+      (async () => {
+        const r = await window.dataSdk.init(dataHandler);
+        if (!r.isOk) console.error("Data SDK init failed");
+      })();
+
+      // Navigation
+      function navigateTo(page) {
+        document
+          .querySelectorAll(".page-section")
+          .forEach((s) => s.classList.add("hidden"));
+        const target = document.getElementById("page-" + page);
+        if (target) {
+          target.classList.remove("hidden");
+          window.scrollTo(0, 0);
+        }
+        document
+          .querySelectorAll(".nav-link")
+          .forEach((l) => l.classList.remove("active"));
+        document
+          .querySelector(`.nav-link[data-nav="${page}"]`)
+          ?.classList.add("active");
+      }
+
+      function toggleMobileMenu() {
+        document.getElementById("mobileMenu").classList.toggle("hidden");
+      }
+
+      // Toast Notifications
+      function showToast(msg, type = "success") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast toast-${type}`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      // Join Modal
+      function showJoinModal() {
+        document.getElementById("joinModal").classList.add("show");
+      }
+
+      function closeJoinModal() {
+        document.getElementById("joinModal").classList.remove("show");
+      }
+
+      async function submitJoin(e) {
+        e.preventDefault();
+        if (allLeads.length >= 999) {
+          showToast("Storage limit reached!", "error");
+          return;
+        }
+
+        const formData = new FormData(e.target);
+        const result = await window.dataSdk.create({
+          type: "membership_inquiry",
+          name: e.target.elements[0].value,
+          email: e.target.elements[1].value,
+          phone: e.target.elements[2].value,
+          value: JSON.stringify({ plan: e.target.elements[3].value }),
+          date: new Date().toISOString(),
+          completed: false,
+          category: "leads",
+        });
+
+        if (result.isOk) {
+          showToast("Welcome to ProFit! We'll contact you soon.");
+          closeJoinModal();
+          e.target.reset();
+        } else {
+          showToast("Error processing request", "error");
+        }
+      }
+
+      // Class Booking
+      async function bookClass(e) {
+        e.preventDefault();
+        if (allLeads.length >= 999) {
+          showToast("Storage limit reached!", "error");
+          return;
+        }
+
+        const result = await window.dataSdk.create({
+          type: "class_booking",
+          name: e.target.elements[2].value,
+          email: "",
+          phone: "",
+          value: JSON.stringify({
+            class: e.target.elements[0].value,
+            date: e.target.elements[1].value,
+          }),
+          date: new Date().toISOString(),
+          completed: true,
+          category: "bookings",
+        });
+
+        if (result.isOk) {
+          showToast("Class booked successfully!");
+          e.target.reset();
+        } else {
+          showToast("Failed to book class", "error");
+        }
+      }
+
+      // Trainer Booking
+      function bookTrainer(trainerName) {
+        showToast(
+          `Session with ${trainerName} booked! We'll contact you soon.`,
+        );
+      }
+
+      // Membership Selection
+      function selectPlan(plan, price) {
+        showToast(`${plan} Plan ($${price}/mo) selected!`);
+        showJoinModal();
+      }
+
+      // Contact Form
+      async function sendInquiry(e) {
+        e.preventDefault();
+        if (allLeads.length >= 999) {
+          showToast("Storage limit reached!", "error");
+          return;
+        }
+
+        const result = await window.dataSdk.create({
+          type: "inquiry",
+          name: e.target.elements[0].value,
+          email: e.target.elements[1].value,
+          phone: e.target.elements[2].value || "",
+          value: e.target.elements[3].value,
+          date: new Date().toISOString(),
+          completed: true,
+          category: "contacts",
+        });
+
+        if (result.isOk) {
+          showToast("Message sent! We'll get back to you soon.");
+          e.target.reset();
+        } else {
+          showToast("Failed to send message", "error");
+        }
+      }
+
+      // Chatbot
+      const chatbotResponses = {
+        membership:
+          "We offer 3 plans: Basic ($29/mo), Pro ($59/mo), and Elite ($99/mo). Each includes 24/7 access. Pro and Elite include classes and personal training. Would you like to join?",
+        classes:
+          "We offer HIIT Boot Camp, Yoga Flow, Strength Training, and Zumba classes. Classes are available throughout the week at 6am, 9am, and 6pm. Check our schedule!",
+        trainer:
+          "We have expert trainers specializing in different areas: Mike Thompson (Strength), Lisa Martinez (Yoga), and John Davis (HIIT). Would you like to book a session?",
+        hours:
+          "Mon-Fri: 5am-11pm, Sat: 6am-10pm, Sun: 7am-9pm. We're open 24/7 for members with access passes!",
+        location:
+          "We're located at 123 Fitness Ave, City, ST 12345. Easy parking and accessible by public transport!",
+        trial:
+          "We offer free trial sessions! Just fill out the form or contact us at +1 (555) 123-4567.",
+        default:
+          "I can help with membership plans, class schedules, trainer info, hours, location, and free trials. What would you like to know?",
+      };
+
+      function getChatbotResponse(msg) {
+        const lower = msg.toLowerCase();
+        if (
+          lower.includes("member") ||
+          lower.includes("plan") ||
+          lower.includes("price")
+        )
+          return chatbotResponses.membership;
+        if (lower.includes("class") || lower.includes("schedule"))
+          return chatbotResponses.classes;
+        if (lower.includes("trainer") || lower.includes("coach"))
+          return chatbotResponses.trainer;
+        if (lower.includes("hour") || lower.includes("open"))
+          return chatbotResponses.hours;
+        if (lower.includes("location") || lower.includes("address"))
+          return chatbotResponses.location;
+        if (lower.includes("trial") || lower.includes("free"))
+          return chatbotResponses.trial;
+        return chatbotResponses.default;
+      }
+
+      function sendChatbotMessage() {
+        const input = document.getElementById("chatbotInput");
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const container = document.getElementById("chatbotMessages");
+
+        // User message
+        const userMsg = document.createElement("div");
+        userMsg.className = "msg-user";
+        userMsg.innerHTML = `<div class="msg-bubble">${msg}</div>`;
+        container.appendChild(userMsg);
+
+        input.value = "";
+        container.scrollTop = container.scrollHeight;
+
+        // Bot response
+        setTimeout(() => {
+          const botMsg = document.createElement("div");
+          botMsg.className = "msg-bot";
+          botMsg.innerHTML = `<div class="msg-bubble">${getChatbotResponse(msg)}</div>`;
+          container.appendChild(botMsg);
+          container.scrollTop = container.scrollHeight;
+        }, 600);
+      }
+
+      function toggleChatbot() {
+        document.getElementById("chatbot").classList.toggle("collapsed");
+      }
+
+      function closeChatbot() {
+        document.getElementById("chatbot").classList.add("collapsed");
+      }
+
+      document
+        .getElementById("chatbotInput")
+        .addEventListener("keypress", (e) => {
+          if (e.key === "Enter") sendChatbotMessage();
+        });
+
+      // Init
+      lucide.createIcons();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProFit Gym - Premium Fitness</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              poppins: ["Poppins", "sans-serif"],
+              playfair: ["Playfair Display", "serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Poppins", sans-serif;
+        background: #0a0a0a;
+        color: #fff;
+      }
+      .app-shell {
+        height: 100%;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          box-shadow: 0 0 30px rgba(255, 87, 34, 0.2);
+        }
+        50% {
+          box-shadow: 0 0 60px rgba(255, 87, 34, 0.4);
+        }
+      }
+
+      .anim-fade-up {
+        animation: fadeUp 0.6s ease-out forwards;
+      }
+      .anim-fade-up-d1 {
+        animation: fadeUp 0.6s ease-out 0.1s forwards;
+        opacity: 0;
+      }
+      .anim-fade-up-d2 {
+        animation: fadeUp 0.6s ease-out 0.2s forwards;
+        opacity: 0;
+      }
+      .anim-fade-up-d3 {
+        animation: fadeUp 0.6s ease-out 0.3s forwards;
+        opacity: 0;
+      }
+      .anim-slide-in {
+        animation: slideIn 0.4s ease-out forwards;
+      }
+      .anim-pulse {
+        animation: pulseGlow 3s ease-in-out infinite;
+      }
+
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-8px);
+      }
+
+      .nav-link {
+        position: relative;
+        color: #ccc;
+        transition: color 0.3s;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: #ff5722;
+        transition: width 0.3s;
+      }
+      .nav-link:hover::after,
+      .nav-link.active::after {
+        width: 100%;
+      }
+      .nav-link.active {
+        color: #ff5722;
+      }
+
+      .toast-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .toast {
+        padding: 14px 20px;
+        border-radius: 8px;
+        color: #fff;
+        font-size: 14px;
+        animation: slideIn 0.3s ease-out;
+      }
+      .toast-success {
+        background: #4caf50;
+      }
+      .toast-error {
+        background: #f44336;
+      }
+      .toast-info {
+        background: #ff5722;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+      }
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+      .modal-content {
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 16px;
+        padding: 32px;
+        max-width: 600px;
+        width: 90%;
+        max-height: 85%;
+        overflow-y: auto;
+        transform: scale(0.9);
+        transition: transform 0.3s;
+      }
+      .modal-overlay.show .modal-content {
+        transform: scale(1);
+      }
+
+      .chatbot {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 500;
+        width: 380px;
+        height: 500px;
+        background: #1a1a1a;
+        border-radius: 16px;
+        border: 1px solid #333;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+      .chatbot.collapsed {
+        height: 60px;
+      }
+      .chatbot-header {
+        background: linear-gradient(135deg, #ff5722, #ff7043);
+        padding: 16px;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .chatbot-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        space-y: 12px;
+      }
+      .chatbot-input {
+        padding: 12px;
+        border-top: 1px solid #333;
+        display: flex;
+        gap: 8px;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      textarea,
+      select {
+        background: #2a2a2a;
+        border: 1px solid #444;
+        color: #fff;
+        border-radius: 8px;
+        padding: 10px 12px;
+      }
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #ff5722;
+        box-shadow: 0 0 0 2px rgba(255, 87, 34, 0.2);
+      }
+
+      .btn-primary {
+        background: #ff5722;
+        color: #fff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .btn-primary:hover {
+        background: #e64a19;
+        transform: translateY(-2px);
+      }
+      .btn-secondary {
+        background: #2a2a2a;
+        color: #ff5722;
+        border: 1px solid #ff5722;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+      .btn-secondary:hover {
+        background: #ff5722;
+        color: #fff;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a1a1a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #444;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #666;
+      }
+    </style>
+    <div class="app-shell w-full" id="appShell">
+      <div class="toast-container" id="toastContainer"></div>
+      <!-- NAVIGATION -->
+      <nav
+        class="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-white/5"
+        id="mainNav"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16">
+            <div
+              class="flex items-center gap-2 cursor-pointer"
+              onclick="navigateTo('home')"
+            >
+              <div
+                class="w-8 h-8 bg-orange-600 rounded-lg flex items-center justify-center"
+              >
+                <i data-lucide="flame" class="w-5 h-5 text-white"></i>
+              </div>
+              <span class="font-bold text-lg tracking-tight" id="navTitle"
+                >FitForge AI</span
+              >
+            </div>
+            <div class="hidden md:flex items-center gap-6">
+              <button
+                class="nav-link text-sm text-gray-300 hover:text-white transition active"
+                data-nav="home"
+                onclick="navigateTo('home')"
+              >
+                Home
+              </button>
+              <button
+                class="nav-link text-sm text-gray-300 hover:text-white transition"
+                data-nav="workouts"
+                onclick="navigateTo('workouts')"
+              >
+                Workouts
+              </button>
+              <button
+                class="nav-link text-sm text-gray-300 hover:text-white transition"
+                data-nav="nutrition"
+                onclick="navigateTo('nutrition')"
+              >
+                Nutrition
+              </button>
+              <button
+                class="nav-link text-sm text-gray-300 hover:text-white transition"
+                data-nav="progress"
+                onclick="navigateTo('progress')"
+              >
+                Progress
+              </button>
+              <button
+                class="nav-link text-sm text-gray-300 hover:text-white transition"
+                data-nav="ai"
+                onclick="navigateTo('ai')"
+              >
+                AI Coach
+              </button>
+            </div>
+            <button
+              class="md:hidden text-gray-300"
+              onclick="toggleMobileMenu()"
+            >
+              <i data-lucide="menu" class="w-6 h-6" id="menuIcon"></i>
+            </button>
+          </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div
+          class="hidden md:hidden border-t border-white/5 bg-black/95"
+          id="mobileMenu"
+        >
+          <div class="px-4 py-3 space-y-2">
+            <button
+              class="block w-full text-left px-3 py-2 text-gray-300 hover:text-orange-400 rounded-lg hover:bg-white/5 transition"
+              onclick="
+                navigateTo('home');
+                toggleMobileMenu();
+              "
+            >
+              Home
+            </button>
+            <button
+              class="block w-full text-left px-3 py-2 text-gray-300 hover:text-orange-400 rounded-lg hover:bg-white/5 transition"
+              onclick="
+                navigateTo('workouts');
+                toggleMobileMenu();
+              "
+            >
+              Workouts
+            </button>
+            <button
+              class="block w-full text-left px-3 py-2 text-gray-300 hover:text-orange-400 rounded-lg hover:bg-white/5 transition"
+              onclick="
+                navigateTo('nutrition');
+                toggleMobileMenu();
+              "
+            >
+              Nutrition
+            </button>
+            <button
+              class="block w-full text-left px-3 py-2 text-gray-300 hover:text-orange-400 rounded-lg hover:bg-white/5 transition"
+              onclick="
+                navigateTo('progress');
+                toggleMobileMenu();
+              "
+            >
+              Progress
+            </button>
+            <button
+              class="block w-full text-left px-3 py-2 text-gray-300 hover:text-orange-400 rounded-lg hover:bg-white/5 transition"
+              onclick="
+                navigateTo('ai');
+                toggleMobileMenu();
+              "
+            >
+              AI Coach
+            </button>
+          </div>
+        </div>
+      </nav>
+      <!-- PAGE: HOME -->
+      <section id="page-home" class="page-section pt-16">
+        <!-- Hero -->
+        <div class="relative min-h-[600px] flex items-center overflow-hidden">
+          <div
+            class="absolute inset-0 bg-gradient-to-br from-orange-950/40 via-black to-black"
+          ></div>
+          <div
+            class="absolute top-20 right-10 w-72 h-72 bg-orange-600/10 rounded-full blur-3xl"
+          ></div>
+          <div
+            class="absolute bottom-10 left-10 w-48 h-48 bg-orange-600/5 rounded-full blur-2xl"
+          ></div>
+          <div
+            class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full"
+          >
+            <div class="max-w-2xl">
+              <div
+                class="anim-fade-up inline-flex items-center gap-2 px-3 py-1 bg-orange-600/10 border border-orange-600/20 rounded-full text-orange-400 text-xs font-mono mb-6"
+              >
+                <span class="w-2 h-2 bg-orange-500 rounded-full"></span>
+                AI-POWERED FITNESS
+              </div>
+              <h1
+                class="anim-fade-up-d1 text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight"
+                id="heroHeading"
+              >
+                Transform Your Body<br /><span class="text-orange-500"
+                  >With AI</span
+                >
+              </h1>
+              <p
+                class="anim-fade-up-d2 mt-5 text-gray-400 text-lg max-w-lg leading-relaxed"
+                id="heroSubtext"
+              >
+                Personalized workouts, smart meal plans, and real-time progress
+                tracking — all powered by artificial intelligence.
+              </p>
+              <div class="anim-fade-up-d3 mt-8 flex flex-wrap gap-4">
+                <button
+                  onclick="navigateTo('workouts')"
+                  class="px-7 py-3 bg-orange-600 hover:bg-orange-500 text-white font-semibold rounded-xl transition anim-pulse-glow"
+                  id="ctaButton"
+                >
+                  Start Training
+                </button>
+                <button
+                  onclick="navigateTo('ai')"
+                  class="px-7 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold rounded-xl transition flex items-center gap-2"
+                >
+                  <i data-lucide="bot" class="w-4 h-4"></i> Ask AI Coach
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Stats -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div
+              class="bg-white/5 border border-white/5 rounded-2xl p-5 text-center card-hover shimmer-bg"
+            >
+              <div
+                class="text-2xl font-black text-orange-500 anim-count"
+                id="statWorkouts"
+              >
+                0
+              </div>
+              <div
+                class="text-xs text-gray-500 mt-1 font-mono uppercase tracking-wider"
+              >
+                Workouts Done
+              </div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/5 rounded-2xl p-5 text-center card-hover shimmer-bg"
+            >
+              <div
+                class="text-2xl font-black text-orange-500 anim-count"
+                id="statMeals"
+              >
+                0
+              </div>
+              <div
+                class="text-xs text-gray-500 mt-1 font-mono uppercase tracking-wider"
+              >
+                Meals Logged
+              </div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/5 rounded-2xl p-5 text-center card-hover shimmer-bg"
+            >
+              <div
+                class="text-2xl font-black text-orange-500 anim-count"
+                id="statStreak"
+              >
+                0
+              </div>
+              <div
+                class="text-xs text-gray-500 mt-1 font-mono uppercase tracking-wider"
+              >
+                Day Streak
+              </div>
+            </div>
+            <div
+              class="bg-white/5 border border-white/5 rounded-2xl p-5 text-center card-hover shimmer-bg"
+            >
+              <div
+                class="text-2xl font-black text-orange-500 anim-count"
+                id="statCalories"
+              >
+                0
+              </div>
+              <div
+                class="text-xs text-gray-500 mt-1 font-mono uppercase tracking-wider"
+              >
+                Calories Burned
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Features Grid -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <h2 class="text-2xl font-bold mb-2 text-center">
+            Everything You Need
+          </h2>
+          <p class="text-gray-500 text-center mb-12 text-sm">
+            One platform. Unlimited potential.
+          </p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('workouts')"
+            >
+              <div
+                class="w-10 h-10 bg-orange-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="dumbbell" class="w-5 h-5 text-orange-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">AI Workout Generator</h3>
+              <p class="text-gray-500 text-sm">
+                Custom workouts tailored to your goals, equipment, and fitness
+                level.
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('nutrition')"
+            >
+              <div
+                class="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="apple" class="w-5 h-5 text-green-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">Smart Meal Plans</h3>
+              <p class="text-gray-500 text-sm">
+                AI-generated nutrition plans based on your macros and
+                preferences.
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('progress')"
+            >
+              <div
+                class="w-10 h-10 bg-blue-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="trending-up" class="w-5 h-5 text-blue-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">Progress Tracking</h3>
+              <p class="text-gray-500 text-sm">
+                Log workouts, track body stats, and visualize your
+                transformation.
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('ai')"
+            >
+              <div
+                class="w-10 h-10 bg-purple-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="bot" class="w-5 h-5 text-purple-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">AI Coach Chat</h3>
+              <p class="text-gray-500 text-sm">
+                Get instant advice on form, recovery, supplements, and more.
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('workouts')"
+            >
+              <div
+                class="w-10 h-10 bg-red-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="timer" class="w-5 h-5 text-red-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">Workout Timer</h3>
+              <p class="text-gray-500 text-sm">
+                Built-in rest timer and workout duration tracking.
+              </p>
+            </div>
+            <div
+              class="bg-gradient-to-br from-white/5 to-transparent border border-white/5 rounded-2xl p-6 card-hover cursor-pointer"
+              onclick="navigateTo('progress')"
+            >
+              <div
+                class="w-10 h-10 bg-yellow-600/20 rounded-xl flex items-center justify-center mb-4"
+              >
+                <i data-lucide="trophy" class="w-5 h-5 text-yellow-500"></i>
+              </div>
+              <h3 class="font-bold mb-1">Achievements</h3>
+              <p class="text-gray-500 text-sm">
+                Unlock badges and milestones as you crush your fitness goals.
+              </p>
+            </div>
+          </div>
+        </div>
+        <!-- Testimonials -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+          <h2 class="text-2xl font-bold mb-8 text-center">What Members Say</h2>
+          <div class="grid sm:grid-cols-3 gap-5">
+            <div class="bg-white/5 border border-white/5 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-3">
+                "The AI workout generator is insane. It knows exactly what I
+                need each day."
+              </p>
+              <p class="text-xs text-gray-600 font-mono">— Alex R.</p>
+            </div>
+            <div class="bg-white/5 border border-white/5 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-3">
+                "Lost 20 lbs in 3 months following the meal plans. Life
+                changing."
+              </p>
+              <p class="text-xs text-gray-600 font-mono">— Sarah M.</p>
+            </div>
+            <div class="bg-white/5 border border-white/5 rounded-2xl p-6">
+              <div class="flex gap-1 mb-3">
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+                <i
+                  data-lucide="star"
+                  class="w-4 h-4 text-orange-500 fill-orange-500"
+                ></i>
+              </div>
+              <p class="text-gray-400 text-sm mb-3">
+                "The AI coach helped me fix my deadlift form. Better than a real
+                trainer."
+              </p>
+              <p class="text-xs text-gray-600 font-mono">— Marcus T.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: WORKOUTS -->
+      <section id="page-workouts" class="page-section pt-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h1 class="text-3xl font-black mb-2">AI Workout Generator</h1>
+          <p class="text-gray-500 mb-8">
+            Tell us your goals and we'll build the perfect workout.
+          </p>
+          <!-- Generator Form -->
+          <div class="grid lg:grid-cols-5 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+              <div>
+                <label
+                  class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                  >Muscle Group</label
+                >
+                <select
+                  id="muscleGroup"
+                  class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                >
+                  <option value="full_body">Full Body</option>
+                  <option value="chest">Chest</option>
+                  <option value="back">Back</option>
+                  <option value="legs">Legs</option>
+                  <option value="shoulders">Shoulders</option>
+                  <option value="arms">Arms</option>
+                  <option value="core">Core</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                  >Difficulty</label
+                >
+                <select
+                  id="difficulty"
+                  class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                >
+                  <option value="beginner">Beginner</option>
+                  <option value="intermediate">Intermediate</option>
+                  <option value="advanced">Advanced</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                  >Equipment</label
+                >
+                <select
+                  id="equipment"
+                  class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                >
+                  <option value="full_gym">Full Gym</option>
+                  <option value="dumbbells">Dumbbells Only</option>
+                  <option value="bodyweight">Bodyweight</option>
+                  <option value="resistance_bands">Resistance Bands</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                  >Duration (min)</label
+                >
+                <select
+                  id="duration"
+                  class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                >
+                  <option value="20">20 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45" selected>45 minutes</option>
+                  <option value="60">60 minutes</option>
+                </select>
+              </div>
+              <button
+                onclick="generateWorkout()"
+                id="genWorkoutBtn"
+                class="w-full py-3 bg-orange-600 hover:bg-orange-500 rounded-xl font-semibold transition flex items-center justify-center gap-2"
+              >
+                <i data-lucide="zap" class="w-4 h-4"></i> Generate Workout
+              </button>
+            </div>
+            <!-- Generated Workout -->
+            <div class="lg:col-span-3">
+              <div
+                id="workoutResult"
+                class="bg-white/5 border border-white/5 rounded-2xl p-6 min-h-[400px] flex items-center justify-center"
+              >
+                <div class="text-center text-gray-600">
+                  <i
+                    data-lucide="dumbbell"
+                    class="w-12 h-12 mx-auto mb-3 opacity-30"
+                  ></i>
+                  <p class="text-sm">
+                    Configure your preferences and generate a workout
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Workout Timer -->
+          <div class="mt-12">
+            <h2 class="text-xl font-bold mb-4">Workout Timer</h2>
+            <div
+              class="bg-white/5 border border-white/5 rounded-2xl p-8 text-center max-w-md mx-auto"
+            >
+              <div
+                class="text-6xl font-mono font-bold text-orange-500 mb-6"
+                id="timerDisplay"
+              >
+                00:00
+              </div>
+              <div class="flex justify-center gap-3 mb-4">
+                <button
+                  onclick="startTimer()"
+                  id="timerStartBtn"
+                  class="px-5 py-2 bg-orange-600 hover:bg-orange-500 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+                >
+                  <i data-lucide="play" class="w-4 h-4"></i> Start
+                </button>
+                <button
+                  onclick="pauseTimer()"
+                  class="px-5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+                >
+                  <i data-lucide="pause" class="w-4 h-4"></i> Pause
+                </button>
+                <button
+                  onclick="resetTimer()"
+                  class="px-5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-sm font-semibold transition flex items-center gap-2"
+                >
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+                </button>
+              </div>
+              <div class="flex justify-center gap-2">
+                <button
+                  onclick="setRestTimer(30)"
+                  class="px-3 py-1 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  30s Rest
+                </button>
+                <button
+                  onclick="setRestTimer(60)"
+                  class="px-3 py-1 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  60s Rest
+                </button>
+                <button
+                  onclick="setRestTimer(90)"
+                  class="px-3 py-1 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  90s Rest
+                </button>
+                <button
+                  onclick="setRestTimer(120)"
+                  class="px-3 py-1 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  2m Rest
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- Saved Workouts -->
+          <div class="mt-12">
+            <h2 class="text-xl font-bold mb-4">Saved Workouts</h2>
+            <div id="savedWorkoutsList" class="space-y-3">
+              <div class="text-center text-gray-600 py-8 text-sm">
+                No saved workouts yet. Generate and save one above!
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: NUTRITION -->
+      <section id="page-nutrition" class="page-section pt-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h1 class="text-3xl font-black mb-2">Smart Nutrition</h1>
+          <p class="text-gray-500 mb-8">
+            AI-powered meal planning and calorie tracking.
+          </p>
+          <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Meal Plan Generator -->
+            <div>
+              <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="chef-hat" class="w-5 h-5 text-orange-500"></i>
+                AI Meal Plan
+              </h2>
+              <div class="space-y-3 mb-4">
+                <div>
+                  <label
+                    class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                    >Goal</label
+                  >
+                  <select
+                    id="nutritionGoal"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                  >
+                    <option value="lose">Fat Loss</option>
+                    <option value="maintain">Maintenance</option>
+                    <option value="gain">Muscle Gain</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                    >Dietary Preference</label
+                  >
+                  <select
+                    id="dietPref"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                  >
+                    <option value="standard">Standard</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="keto">Keto</option>
+                    <option value="paleo">Paleo</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                    >Daily Calories</label
+                  >
+                  <input
+                    type="number"
+                    id="targetCalories"
+                    value="2000"
+                    class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm"
+                  />
+                </div>
+                <button
+                  onclick="generateMealPlan()"
+                  class="w-full py-3 bg-orange-600 hover:bg-orange-500 rounded-xl font-semibold transition flex items-center justify-center gap-2"
+                >
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Meal
+                  Plan
+                </button>
+              </div>
+              <div
+                id="mealPlanResult"
+                class="bg-white/5 border border-white/5 rounded-2xl p-6 min-h-[200px] flex items-center justify-center"
+              >
+                <div class="text-center text-gray-600 text-sm">
+                  <i
+                    data-lucide="apple"
+                    class="w-10 h-10 mx-auto mb-2 opacity-30"
+                  ></i>
+                  <p>Generate a meal plan to get started</p>
+                </div>
+              </div>
+            </div>
+            <!-- Calorie Logger -->
+            <div>
+              <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="utensils" class="w-5 h-5 text-green-500"></i>
+                Log a Meal
+              </h2>
+              <form onsubmit="logMeal(event)" class="space-y-3 mb-6">
+                <input
+                  type="text"
+                  id="mealName"
+                  placeholder="Meal name (e.g., Grilled Chicken Salad)"
+                  required
+                  class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                />
+                <div class="grid grid-cols-3 gap-3">
+                  <input
+                    type="number"
+                    id="mealCalories"
+                    placeholder="Calories"
+                    required
+                    class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                  />
+                  <input
+                    type="number"
+                    id="mealProtein"
+                    placeholder="Protein (g)"
+                    class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                  />
+                  <input
+                    type="number"
+                    id="mealCarbs"
+                    placeholder="Carbs (g)"
+                    class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  id="logMealBtn"
+                  class="w-full py-3 bg-green-600 hover:bg-green-500 rounded-xl font-semibold transition flex items-center justify-center gap-2"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i> Log Meal
+                </button>
+              </form>
+              <!-- Today's Meals -->
+              <h3
+                class="text-sm font-mono text-gray-500 uppercase tracking-wider mb-3"
+              >
+                Today's Meals
+              </h3>
+              <div
+                id="mealLogList"
+                class="space-y-2 max-h-[300px] overflow-y-auto"
+              >
+                <div class="text-center text-gray-600 py-6 text-sm">
+                  No meals logged today
+                </div>
+              </div>
+              <!-- Daily Macro Summary -->
+              <div class="mt-4 bg-white/5 border border-white/5 rounded-xl p-4">
+                <h3
+                  class="text-sm font-mono text-gray-500 uppercase tracking-wider mb-3"
+                >
+                  Daily Summary
+                </h3>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div>
+                    <div
+                      class="text-xl font-bold text-orange-500"
+                      id="totalCalories"
+                    >
+                      0
+                    </div>
+                    <div class="text-xs text-gray-500">Calories</div>
+                  </div>
+                  <div>
+                    <div
+                      class="text-xl font-bold text-blue-400"
+                      id="totalProtein"
+                    >
+                      0g
+                    </div>
+                    <div class="text-xs text-gray-500">Protein</div>
+                  </div>
+                  <div>
+                    <div
+                      class="text-xl font-bold text-green-400"
+                      id="totalCarbs"
+                    >
+                      0g
+                    </div>
+                    <div class="text-xs text-gray-500">Carbs</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: PROGRESS -->
+      <section id="page-progress" class="page-section pt-20 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h1 class="text-3xl font-black mb-2">Progress Tracker</h1>
+          <p class="text-gray-500 mb-8">
+            Track your body stats and fitness journey.
+          </p>
+          <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Log Stats -->
+            <div>
+              <h2 class="text-lg font-bold mb-4">Log Body Stats</h2>
+              <form onsubmit="logProgress(event)" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                      >Weight (lbs)</label
+                    >
+                    <input
+                      type="number"
+                      id="logWeight"
+                      step="0.1"
+                      placeholder="185"
+                      class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                      >Body Fat %</label
+                    >
+                    <input
+                      type="number"
+                      id="logBodyFat"
+                      step="0.1"
+                      placeholder="15"
+                      class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label
+                      class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                      >Chest (in)</label
+                    >
+                    <input
+                      type="number"
+                      id="logChest"
+                      step="0.1"
+                      placeholder="42"
+                      class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                      >Waist (in)</label
+                    >
+                    <input
+                      type="number"
+                      id="logWaist"
+                      step="0.1"
+                      placeholder="32"
+                      class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      class="block text-xs font-mono text-gray-500 uppercase tracking-wider mb-2"
+                      >Arms (in)</label
+                    >
+                    <input
+                      type="number"
+                      id="logArms"
+                      step="0.1"
+                      placeholder="15"
+                      class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  id="logProgressBtn"
+                  class="w-full py-3 bg-orange-600 hover:bg-orange-500 rounded-xl font-semibold transition flex items-center justify-center gap-2"
+                >
+                  <i data-lucide="save" class="w-4 h-4"></i> Save Progress
+                </button>
+              </form>
+            </div>
+            <!-- Progress Chart (CSS-based) -->
+            <div>
+              <h2 class="text-lg font-bold mb-4">Weight Trend</h2>
+              <div
+                id="weightChart"
+                class="bg-white/5 border border-white/5 rounded-2xl p-6 min-h-[250px]"
+              >
+                <div class="text-center text-gray-600 py-12 text-sm">
+                  Log your weight to see trends
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Progress History -->
+          <div class="mt-12">
+            <h2 class="text-xl font-bold mb-4">History</h2>
+            <div id="progressHistory" class="space-y-3">
+              <div class="text-center text-gray-600 py-8 text-sm">
+                No progress entries yet
+              </div>
+            </div>
+          </div>
+          <!-- Achievements -->
+          <div class="mt-12">
+            <h2 class="text-xl font-bold mb-4">Achievements</h2>
+            <div
+              id="achievementsList"
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3"
+            ></div>
+          </div>
+        </div>
+      </section>
+      <!-- PAGE: AI COACH -->
+      <section id="page-ai" class="page-section pt-20 hidden">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h1 class="text-3xl font-black mb-2">AI Fitness Coach</h1>
+          <p class="text-gray-500 mb-6">
+            Ask me anything about fitness, nutrition, form, recovery, and more.
+          </p>
+          <div
+            class="bg-white/5 border border-white/5 rounded-2xl overflow-hidden"
+          >
+            <!-- Chat Messages -->
+            <div
+              id="chatMessages"
+              class="p-6 space-y-4 min-h-[400px] max-h-[500px] overflow-y-auto"
+            >
+              <div class="flex gap-3 anim-slide-in">
+                <div
+                  class="w-8 h-8 bg-orange-600 rounded-lg flex-shrink-0 flex items-center justify-center"
+                >
+                  <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+                </div>
+                <div
+                  class="bg-white/5 rounded-xl rounded-tl-none px-4 py-3 max-w-[80%]"
+                >
+                  <p class="text-sm text-gray-300">
+                    Hey! I'm your AI fitness coach. Ask me about workouts,
+                    nutrition, form tips, recovery strategies, or anything
+                    fitness-related. How can I help you today? 💪
+                  </p>
+                </div>
+              </div>
+            </div>
+            <!-- Quick Questions -->
+            <div class="px-6 pb-3">
+              <div class="flex flex-wrap gap-2">
+                <button
+                  onclick="
+                    askQuickQuestion('What should I eat before a workout?')
+                  "
+                  class="px-3 py-1.5 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  Pre-workout nutrition
+                </button>
+                <button
+                  onclick="askQuickQuestion('How do I fix my squat form?')"
+                  class="px-3 py-1.5 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  Squat form tips
+                </button>
+                <button
+                  onclick="askQuickQuestion('How many rest days do I need?')"
+                  class="px-3 py-1.5 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  Recovery advice
+                </button>
+                <button
+                  onclick="
+                    askQuickQuestion('Best supplements for muscle gain?')
+                  "
+                  class="px-3 py-1.5 bg-white/5 hover:bg-orange-600/20 border border-white/10 rounded-lg text-xs transition"
+                >
+                  Supplements
+                </button>
+              </div>
+            </div>
+            <!-- Chat Input -->
+            <div class="border-t border-white/5 p-4">
+              <form onsubmit="sendMessage(event)" class="flex gap-3">
+                <input
+                  type="text"
+                  id="chatInput"
+                  placeholder="Ask your AI coach anything..."
+                  class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-gray-600"
+                />
+                <button
+                  type="submit"
+                  class="px-5 py-3 bg-orange-600 hover:bg-orange-500 rounded-xl transition flex items-center gap-2"
+                >
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- FOOTER -->
+      <footer class="border-t border-white/5 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div class="flex items-center justify-center gap-2 mb-3">
+            <div
+              class="w-6 h-6 bg-orange-600 rounded-lg flex items-center justify-center"
+            >
+              <i data-lucide="flame" class="w-3.5 h-3.5 text-white"></i>
+            </div>
+            <span class="font-bold text-sm">FitForge AI</span>
+          </div>
+          <p class="text-gray-600 text-xs">
+            AI-powered fitness companion. Results may vary.
+          </p>
+        </div>
+      </footer>
+      <!-- Delete Confirmation Modal -->
+      <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content text-center">
+          <i
+            data-lucide="alert-triangle"
+            class="w-12 h-12 text-orange-500 mx-auto mb-4"
+          ></i>
+          <h3 class="text-lg font-bold mb-2">Delete this entry?</h3>
+          <p class="text-gray-400 text-sm mb-6">
+            This action cannot be undone.
+          </p>
+          <div class="flex gap-3 justify-center">
+            <button
+              onclick="closeDeleteModal()"
+              class="px-5 py-2 bg-white/10 hover:bg-white/15 rounded-xl text-sm font-semibold transition"
+            >
+              Cancel
+            </button>
+            <button
+              onclick="confirmDelete()"
+              class="px-5 py-2 bg-red-600 hover:bg-red-500 rounded-xl text-sm font-semibold transition"
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // ==================== STATE ====================
+      let allData = [];
+      let timerInterval = null;
+      let timerSeconds = 0;
+      let timerRunning = false;
+      let pendingDeleteRecord = null;
+
+      const defaultConfig = {
+        background_color: "#000000",
+        surface_color: "#1a1a1a",
+        text_color: "#ffffff",
+        primary_action_color: "#ea580c",
+        secondary_action_color: "#4b5563",
+        font_family: "Outfit",
+        font_size: 16,
+        site_title: "FitForge AI",
+        hero_heading: "Transform Your Body With AI",
+        hero_subtext:
+          "Personalized workouts, smart meal plans, and real-time progress tracking — all powered by artificial intelligence.",
+        cta_button_text: "Start Training",
+      };
+
+      // ==================== ELEMENT SDK ====================
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const bg = config.background_color || defaultConfig.background_color;
+          const surface = config.surface_color || defaultConfig.surface_color;
+          const text = config.text_color || defaultConfig.text_color;
+          const primary =
+            config.primary_action_color || defaultConfig.primary_action_color;
+          const secondary =
+            config.secondary_action_color ||
+            defaultConfig.secondary_action_color;
+          const font = config.font_family || defaultConfig.font_family;
+          const size = config.font_size || defaultConfig.font_size;
+
+          document.body.style.backgroundColor = bg;
+          document.body.style.color = text;
+          document.body.style.fontFamily = `${font}, Outfit, sans-serif`;
+          document.body.style.fontSize = `${size}px`;
+
+          const shell = document.getElementById("appShell");
+          if (shell) shell.style.backgroundColor = bg;
+
+          document.getElementById("navTitle").textContent =
+            config.site_title || defaultConfig.site_title;
+
+          const heroH = document.getElementById("heroHeading");
+          const parts = (
+            config.hero_heading || defaultConfig.hero_heading
+          ).split(" With ");
+          heroH.innerHTML =
+            parts[0] +
+            (parts[1]
+              ? '<br><span class="text-orange-500">With ' + parts[1] + "</span>"
+              : "");
+
+          document.getElementById("heroSubtext").textContent =
+            config.hero_subtext || defaultConfig.hero_subtext;
+          document.getElementById("ctaButton").textContent =
+            config.cta_button_text || defaultConfig.cta_button_text;
+
+          // Apply primary color to action buttons
+          document.querySelectorAll(".bg-orange-600").forEach((el) => {
+            el.style.backgroundColor = primary;
+          });
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () =>
+                config.background_color || defaultConfig.background_color,
+              set: (v) => {
+                config.background_color = v;
+                window.elementSdk.setConfig({ background_color: v });
+              },
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => {
+                config.surface_color = v;
+                window.elementSdk.setConfig({ surface_color: v });
+              },
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => {
+                config.text_color = v;
+                window.elementSdk.setConfig({ text_color: v });
+              },
+            },
+            {
+              get: () =>
+                config.primary_action_color ||
+                defaultConfig.primary_action_color,
+              set: (v) => {
+                config.primary_action_color = v;
+                window.elementSdk.setConfig({ primary_action_color: v });
+              },
+            },
+            {
+              get: () =>
+                config.secondary_action_color ||
+                defaultConfig.secondary_action_color,
+              set: (v) => {
+                config.secondary_action_color = v;
+                window.elementSdk.setConfig({ secondary_action_color: v });
+              },
+            },
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => {
+              config.font_family = v;
+              window.elementSdk.setConfig({ font_family: v });
+            },
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (v) => {
+              config.font_size = v;
+              window.elementSdk.setConfig({ font_size: v });
+            },
+          },
+        }),
+        mapToEditPanelValues: (config) =>
+          new Map([
+            ["site_title", config.site_title || defaultConfig.site_title],
+            ["hero_heading", config.hero_heading || defaultConfig.hero_heading],
+            ["hero_subtext", config.hero_subtext || defaultConfig.hero_subtext],
+            [
+              "cta_button_text",
+              config.cta_button_text || defaultConfig.cta_button_text,
+            ],
+          ]),
+      });
+
+      // ==================== DATA SDK ====================
+      const dataHandler = {
+        onDataChanged(data) {
+          allData = data;
+          updateStats();
+          renderSavedWorkouts();
+          renderMealLog();
+          renderProgressHistory();
+          renderAchievements();
+        },
+      };
+
+      (async () => {
+        const r = await window.dataSdk.init(dataHandler);
+        if (!r.isOk) console.error("Data SDK init failed");
+      })();
+
+      // ==================== NAVIGATION ====================
+      function navigateTo(page) {
+        document
+          .querySelectorAll(".page-section")
+          .forEach((s) => s.classList.add("hidden"));
+        const target = document.getElementById("page-" + page);
+        if (target) {
+          target.classList.remove("hidden");
+          target.classList.add("anim-fade-up");
+        }
+        document
+          .querySelectorAll(".nav-link")
+          .forEach((l) => l.classList.remove("active"));
+        document
+          .querySelector(`.nav-link[data-nav="${page}"]`)
+          ?.classList.add("active");
+        document.getElementById("appShell").scrollTop = 0;
+      }
+
+      function toggleMobileMenu() {
+        const menu = document.getElementById("mobileMenu");
+        menu.classList.toggle("hidden");
+      }
+
+      // ==================== TOAST ====================
+      function showToast(msg, type = "success") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast toast-${type}`;
+        toast.textContent = msg;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      // ==================== STATS ====================
+      function updateStats() {
+        const workouts = allData.filter((d) => d.type === "workout");
+        const meals = allData.filter((d) => d.type === "meal");
+        document.getElementById("statWorkouts").textContent = workouts.length;
+        document.getElementById("statMeals").textContent = meals.length;
+
+        // Calculate streak
+        const dates = [
+          ...new Set(allData.map((d) => d.date?.split("T")[0]).filter(Boolean)),
+        ]
+          .sort()
+          .reverse();
+        let streak = 0;
+        const today = new Date();
+        for (let i = 0; i < dates.length; i++) {
+          const checkDate = new Date(today);
+          checkDate.setDate(checkDate.getDate() - i);
+          if (dates.includes(checkDate.toISOString().split("T")[0])) streak++;
+          else break;
+        }
+        document.getElementById("statStreak").textContent = streak;
+
+        const totalCal = workouts.reduce((s, w) => {
+          const v = JSON.parse(w.value || "{}");
+          return s + (v.caloriesBurned || 0);
+        }, 0);
+        document.getElementById("statCalories").textContent = totalCal;
+      }
+
+      // ==================== WORKOUT GENERATOR ====================
+      const workoutDB = {
+        chest: {
+          full_gym: [
+            "Bench Press",
+            "Incline Dumbbell Press",
+            "Cable Flyes",
+            "Chest Dip",
+            "Pec Deck Machine",
+            "Decline Press",
+          ],
+          dumbbells: [
+            "Dumbbell Bench Press",
+            "Dumbbell Flyes",
+            "Incline DB Press",
+            "Floor Press",
+            "Squeeze Press",
+          ],
+          bodyweight: [
+            "Push-Ups",
+            "Diamond Push-Ups",
+            "Wide Push-Ups",
+            "Decline Push-Ups",
+            "Archer Push-Ups",
+          ],
+          resistance_bands: [
+            "Banded Push-Ups",
+            "Band Chest Press",
+            "Band Flyes",
+            "Band Crossovers",
+          ],
+        },
+        back: {
+          full_gym: [
+            "Lat Pulldown",
+            "Barbell Row",
+            "Seated Cable Row",
+            "T-Bar Row",
+            "Pull-Ups",
+            "Face Pulls",
+          ],
+          dumbbells: [
+            "DB Rows",
+            "Renegade Rows",
+            "Reverse Flyes",
+            "Pullovers",
+            "Shrugs",
+          ],
+          bodyweight: [
+            "Pull-Ups",
+            "Chin-Ups",
+            "Inverted Rows",
+            "Superman Holds",
+            "Scapular Pull-Ups",
+          ],
+          resistance_bands: [
+            "Band Rows",
+            "Band Lat Pulldown",
+            "Band Face Pulls",
+            "Band Pull-Aparts",
+          ],
+        },
+        legs: {
+          full_gym: [
+            "Barbell Squat",
+            "Leg Press",
+            "Romanian Deadlift",
+            "Leg Curl",
+            "Leg Extension",
+            "Calf Raises",
+          ],
+          dumbbells: [
+            "Goblet Squat",
+            "DB Lunges",
+            "DB Romanian Deadlift",
+            "Step-Ups",
+            "Bulgarian Split Squat",
+          ],
+          bodyweight: [
+            "Bodyweight Squat",
+            "Jump Squats",
+            "Lunges",
+            "Wall Sit",
+            "Pistol Squat",
+            "Glute Bridge",
+          ],
+          resistance_bands: [
+            "Band Squat",
+            "Band Deadlift",
+            "Band Leg Curl",
+            "Band Lateral Walk",
+          ],
+        },
+        shoulders: {
+          full_gym: [
+            "Overhead Press",
+            "Lateral Raises",
+            "Front Raises",
+            "Rear Delt Flyes",
+            "Arnold Press",
+          ],
+          dumbbells: [
+            "DB Overhead Press",
+            "Lateral Raises",
+            "Front Raises",
+            "DB Shrugs",
+            "Upright Row",
+          ],
+          bodyweight: [
+            "Pike Push-Ups",
+            "Handstand Hold",
+            "Arm Circles",
+            "Bear Crawls",
+          ],
+          resistance_bands: [
+            "Band Overhead Press",
+            "Band Lateral Raises",
+            "Band Face Pulls",
+            "Band Upright Row",
+          ],
+        },
+        arms: {
+          full_gym: [
+            "Barbell Curl",
+            "Tricep Pushdown",
+            "Hammer Curls",
+            "Skull Crushers",
+            "Preacher Curl",
+          ],
+          dumbbells: [
+            "DB Curls",
+            "DB Tricep Extension",
+            "Hammer Curls",
+            "Concentration Curls",
+            "Kickbacks",
+          ],
+          bodyweight: [
+            "Chin-Ups",
+            "Diamond Push-Ups",
+            "Tricep Dips",
+            "Bodyweight Curls",
+          ],
+          resistance_bands: [
+            "Band Curls",
+            "Band Tricep Extension",
+            "Band Hammer Curls",
+          ],
+        },
+        core: {
+          full_gym: [
+            "Cable Crunch",
+            "Hanging Leg Raise",
+            "Ab Wheel",
+            "Woodchoppers",
+            "Pallof Press",
+          ],
+          dumbbells: [
+            "Weighted Sit-Ups",
+            "Russian Twists",
+            "DB Side Bend",
+            "Weighted Plank",
+          ],
+          bodyweight: [
+            "Plank",
+            "Bicycle Crunches",
+            "Mountain Climbers",
+            "Leg Raises",
+            "Dead Bug",
+            "Flutter Kicks",
+          ],
+          resistance_bands: [
+            "Band Rotation",
+            "Band Pallof Press",
+            "Band Crunch",
+            "Band Dead Bug",
+          ],
+        },
+        full_body: {
+          full_gym: [
+            "Deadlift",
+            "Bench Press",
+            "Squat",
+            "Pull-Ups",
+            "Overhead Press",
+            "Barbell Row",
+          ],
+          dumbbells: [
+            "DB Squat to Press",
+            "DB Rows",
+            "DB Lunges",
+            "DB Bench Press",
+            "DB Deadlift",
+          ],
+          bodyweight: [
+            "Burpees",
+            "Push-Ups",
+            "Squats",
+            "Pull-Ups",
+            "Mountain Climbers",
+            "Plank",
+          ],
+          resistance_bands: [
+            "Band Squat",
+            "Band Rows",
+            "Band Press",
+            "Band Deadlift",
+            "Band Curls",
+          ],
+        },
+      };
+
+      const setsReps = {
+        beginner: { sets: "3", reps: "10-12", rest: "90s" },
+        intermediate: { sets: "4", reps: "8-10", rest: "60s" },
+        advanced: { sets: "5", reps: "6-8", rest: "45s" },
+      };
+
+      function generateWorkout() {
+        const muscle = document.getElementById("muscleGroup").value;
+        const diff = document.getElementById("difficulty").value;
+        const equip = document.getElementById("equipment").value;
+        const dur = document.getElementById("duration").value;
+
+        const exercises =
+          workoutDB[muscle]?.[equip] || workoutDB.full_body.bodyweight;
+        const sr = setsReps[diff];
+        const numExercises = Math.min(exercises.length, Math.ceil(dur / 8));
+        const selected = [...exercises]
+          .sort(() => Math.random() - 0.5)
+          .slice(0, numExercises);
+
+        const container = document.getElementById("workoutResult");
+        container.innerHTML = `
+        <div class="w-full">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-lg">${muscle.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())} Workout</h3>
+              <p class="text-xs text-gray-500 font-mono">${diff.toUpperCase()} • ${dur} MIN • ${equip.replace("_", " ").toUpperCase()}</p>
+            </div>
+            <button onclick="saveWorkout()" id="saveWorkoutBtn" class="px-4 py-2 bg-orange-600 hover:bg-orange-500 rounded-lg text-sm font-semibold transition flex items-center gap-1">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i> Save
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${selected
+              .map(
+                (ex, i) => `
+              <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl anim-slide-in" style="animation-delay:${i * 0.05}s">
+                <div class="w-7 h-7 bg-orange-600/20 rounded-lg flex items-center justify-center text-xs font-bold text-orange-500">${i + 1}</div>
+                <div class="flex-1">
+                  <div class="font-semibold text-sm">${ex}</div>
+                  <div class="text-xs text-gray-500">${sr.sets} sets × ${sr.reps} reps • Rest ${sr.rest}</div>
+                </div>
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input type="checkbox" class="accent-orange-600 w-4 h-4" onchange="this.parentElement.parentElement.classList.toggle('opacity-50')">
+                </label>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+          <div class="mt-4 text-xs text-gray-500 text-center font-mono">Est. calories burned: ~${Math.round(dur * (diff === "advanced" ? 10 : diff === "intermediate" ? 8 : 6))}</div>
+        </div>
+      `;
+        lucide.createIcons();
+
+        // Store for saving
+        container.dataset.workout = JSON.stringify({
+          muscle,
+          difficulty: diff,
+          equipment: equip,
+          duration: dur,
+          exercises: selected,
+          setsReps: sr,
+          caloriesBurned: Math.round(
+            dur * (diff === "advanced" ? 10 : diff === "intermediate" ? 8 : 6),
+          ),
+        });
+      }
+
+      async function saveWorkout() {
+        const container = document.getElementById("workoutResult");
+        const data = container.dataset.workout;
+        if (!data) return;
+        if (allData.length >= 999) {
+          showToast(
+            "Storage limit reached! Delete some entries first.",
+            "error",
+          );
+          return;
+        }
+
+        const btn = document.getElementById("saveWorkoutBtn");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        const result = await window.dataSdk.create({
+          type: "workout",
+          name: JSON.parse(data).muscle + " workout",
+          value: data,
+          date: new Date().toISOString(),
+          completed: false,
+          category: "workout",
+        });
+
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-3.5 h-3.5"></i> Save';
+        lucide.createIcons();
+
+        if (result.isOk) showToast("Workout saved!");
+        else showToast("Failed to save workout", "error");
+      }
+
+      function renderSavedWorkouts() {
+        const workouts = allData.filter((d) => d.type === "workout");
+        const container = document.getElementById("savedWorkoutsList");
+        if (!workouts.length) {
+          container.innerHTML =
+            '<div class="text-center text-gray-600 py-8 text-sm">No saved workouts yet</div>';
+          return;
+        }
+        container.innerHTML = workouts
+          .slice(-10)
+          .reverse()
+          .map((w) => {
+            const v = JSON.parse(w.value || "{}");
+            return `
+          <div class="flex items-center justify-between p-4 bg-white/5 border border-white/5 rounded-xl" data-id="${w.__backendId}">
+            <div>
+              <div class="font-semibold text-sm">${v.muscle?.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Workout"}</div>
+              <div class="text-xs text-gray-500 font-mono">${new Date(w.date).toLocaleDateString()} • ${v.duration || "?"}min • ${v.exercises?.length || 0} exercises</div>
+            </div>
+            <button onclick="requestDelete('${w.__backendId}')" class="p-2 hover:bg-red-600/20 rounded-lg transition">
+              <i data-lucide="trash-2" class="w-4 h-4 text-gray-500 hover:text-red-400"></i>
+            </button>
+          </div>`;
+          })
+          .join("");
+        lucide.createIcons();
+      }
+
+      // ==================== TIMER ====================
+      function updateTimerDisplay() {
+        const m = Math.floor(timerSeconds / 60)
+          .toString()
+          .padStart(2, "0");
+        const s = (timerSeconds % 60).toString().padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      }
+
+      function startTimer() {
+        if (timerRunning) return;
+        timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            pauseTimer();
+            showToast("Timer complete! 🔔", "info");
+          }
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        timerRunning = false;
+        clearInterval(timerInterval);
+      }
+      function resetTimer() {
+        pauseTimer();
+        timerSeconds = 0;
+        updateTimerDisplay();
+      }
+
+      function setRestTimer(secs) {
+        pauseTimer();
+        timerSeconds = secs;
+        updateTimerDisplay();
+        startTimer();
+        showToast(`Rest timer: ${secs}s`, "info");
+      }
+
+      // ==================== MEAL PLAN GENERATOR ====================
+      const mealDB = {
+        standard: {
+          breakfast: [
+            "Scrambled Eggs & Toast",
+            "Oatmeal with Berries",
+            "Protein Pancakes",
+            "Greek Yogurt Bowl",
+          ],
+          lunch: [
+            "Grilled Chicken Salad",
+            "Turkey Wrap",
+            "Salmon & Rice",
+            "Steak Bowl",
+          ],
+          dinner: [
+            "Lean Beef Stir-fry",
+            "Baked Salmon",
+            "Chicken Breast & Veggies",
+            "Pasta with Meat Sauce",
+          ],
+          snack: [
+            "Protein Shake",
+            "Mixed Nuts",
+            "Apple & Peanut Butter",
+            "Cottage Cheese",
+          ],
+        },
+        vegetarian: {
+          breakfast: [
+            "Avocado Toast",
+            "Smoothie Bowl",
+            "Veggie Omelette",
+            "Chia Pudding",
+          ],
+          lunch: [
+            "Quinoa Buddha Bowl",
+            "Caprese Salad",
+            "Veggie Wrap",
+            "Lentil Soup",
+          ],
+          dinner: [
+            "Tofu Stir-fry",
+            "Eggplant Parmesan",
+            "Stuffed Peppers",
+            "Pasta Primavera",
+          ],
+          snack: [
+            "Hummus & Veggies",
+            "Trail Mix",
+            "Greek Yogurt",
+            "Cheese & Crackers",
+          ],
+        },
+        vegan: {
+          breakfast: [
+            "Smoothie Bowl",
+            "Overnight Oats",
+            "Avocado Toast",
+            "Tofu Scramble",
+          ],
+          lunch: [
+            "Falafel Bowl",
+            "Vegan Buddha Bowl",
+            "Black Bean Tacos",
+            "Lentil Soup",
+          ],
+          dinner: [
+            "Chickpea Curry",
+            "Vegan Stir-fry",
+            "Bean Burrito Bowl",
+            "Veggie Pad Thai",
+          ],
+          snack: [
+            "Fruit & Nut Butter",
+            "Edamame",
+            "Energy Balls",
+            "Roasted Chickpeas",
+          ],
+        },
+        keto: {
+          breakfast: [
+            "Bacon & Eggs",
+            "Keto Smoothie",
+            "Avocado Eggs",
+            "Bulletproof Coffee",
+          ],
+          lunch: [
+            "Caesar Salad",
+            "Bunless Burger",
+            "Tuna Lettuce Wraps",
+            "Chicken Thighs",
+          ],
+          dinner: [
+            "Salmon & Asparagus",
+            "Ribeye Steak",
+            "Pork Chops & Broccoli",
+            "Shrimp Scampi",
+          ],
+          snack: [
+            "Cheese Cubes",
+            "Pork Rinds",
+            "Almonds",
+            "Celery & Cream Cheese",
+          ],
+        },
+        paleo: {
+          breakfast: [
+            "Sweet Potato Hash",
+            "Eggs & Avocado",
+            "Banana Pancakes",
+            "Fruit Bowl",
+          ],
+          lunch: [
+            "Grilled Chicken & Veggies",
+            "Turkey Lettuce Wraps",
+            "Tuna Salad",
+            "Bone Broth Bowl",
+          ],
+          dinner: [
+            "Grilled Salmon",
+            "Roasted Chicken",
+            "Lamb Chops",
+            "Beef & Vegetable Stew",
+          ],
+          snack: [
+            "Dried Fruit",
+            "Beef Jerky",
+            "Mixed Berries",
+            "Macadamia Nuts",
+          ],
+        },
+      };
+
+      function generateMealPlan() {
+        const goal = document.getElementById("nutritionGoal").value;
+        const diet = document.getElementById("dietPref").value;
+        const cals =
+          parseInt(document.getElementById("targetCalories").value) || 2000;
+
+        const meals = mealDB[diet] || mealDB.standard;
+        const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        const macroSplit =
+          goal === "lose"
+            ? { p: 40, c: 30, f: 30 }
+            : goal === "gain"
+              ? { p: 30, c: 45, f: 25 }
+              : { p: 30, c: 40, f: 30 };
+
+        const protein = Math.round((cals * macroSplit.p) / 100 / 4);
+        const carbs = Math.round((cals * macroSplit.c) / 100 / 4);
+        const fat = Math.round((cals * macroSplit.f) / 100 / 9);
+
+        const plan = [
+          {
+            time: "Breakfast",
+            meal: pick(meals.breakfast),
+            cal: Math.round(cals * 0.25),
+          },
+          {
+            time: "Lunch",
+            meal: pick(meals.lunch),
+            cal: Math.round(cals * 0.35),
+          },
+          {
+            time: "Dinner",
+            meal: pick(meals.dinner),
+            cal: Math.round(cals * 0.3),
+          },
+          {
+            time: "Snack",
+            meal: pick(meals.snack),
+            cal: Math.round(cals * 0.1),
+          },
+        ];
+
+        const container = document.getElementById("mealPlanResult");
+        container.innerHTML = `
+        <div class="w-full">
+          <div class="mb-4">
+            <h3 class="font-bold">Today's Meal Plan</h3>
+            <p class="text-xs text-gray-500 font-mono">${cals} CAL • P${protein}g C${carbs}g F${fat}g • ${diet.toUpperCase()}</p>
+          </div>
+          <div class="space-y-2">
+            ${plan
+              .map(
+                (m, i) => `
+              <div class="flex items-center gap-3 p-3 bg-white/5 rounded-xl anim-slide-in" style="animation-delay:${i * 0.08}s">
+                <div class="w-8 h-8 bg-green-600/20 rounded-lg flex items-center justify-center text-xs">
+                  ${m.time === "Breakfast" ? "🌅" : m.time === "Lunch" ? "☀️" : m.time === "Dinner" ? "🌙" : "🍎"}
+                </div>
+                <div class="flex-1">
+                  <div class="font-semibold text-sm">${m.meal}</div>
+                  <div class="text-xs text-gray-500">${m.time} • ~${m.cal} cal</div>
+                </div>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-blue-600/10 rounded-lg p-2"><div class="text-sm font-bold text-blue-400">${protein}g</div><div class="text-xs text-gray-500">Protein</div></div>
+            <div class="bg-green-600/10 rounded-lg p-2"><div class="text-sm font-bold text-green-400">${carbs}g</div><div class="text-xs text-gray-500">Carbs</div></div>
+            <div class="bg-yellow-600/10 rounded-lg p-2"><div class="text-sm font-bold text-yellow-400">${fat}g</div><div class="text-xs text-gray-500">Fat</div></div>
+          </div>
+        </div>
+      `;
+      }
+
+      // ==================== MEAL LOGGING ====================
+      async function logMeal(e) {
+        e.preventDefault();
+        if (allData.length >= 999) {
+          showToast("Storage limit reached!", "error");
+          return;
+        }
+
+        const name = document.getElementById("mealName").value;
+        const cal = document.getElementById("mealCalories").value;
+        const protein = document.getElementById("mealProtein").value || "0";
+        const carbs = document.getElementById("mealCarbs").value || "0";
+
+        const btn = document.getElementById("logMealBtn");
+        btn.disabled = true;
+        btn.textContent = "Logging...";
+
+        const result = await window.dataSdk.create({
+          type: "meal",
+          name,
+          value: JSON.stringify({
+            calories: parseInt(cal),
+            protein: parseInt(protein),
+            carbs: parseInt(carbs),
+          }),
+          date: new Date().toISOString(),
+          completed: true,
+          category: "nutrition",
+        });
+
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="plus" class="w-4 h-4"></i> Log Meal';
+        lucide.createIcons();
+
+        if (result.isOk) {
+          showToast("Meal logged!");
+          e.target.reset();
+        } else showToast("Failed to log meal", "error");
+      }
+
+      function renderMealLog() {
+        const today = new Date().toISOString().split("T")[0];
+        const todayMeals = allData.filter(
+          (d) => d.type === "meal" && d.date?.startsWith(today),
+        );
+        const container = document.getElementById("mealLogList");
+
+        if (!todayMeals.length) {
+          container.innerHTML =
+            '<div class="text-center text-gray-600 py-6 text-sm">No meals logged today</div>';
+          document.getElementById("totalCalories").textContent = "0";
+          document.getElementById("totalProtein").textContent = "0g";
+          document.getElementById("totalCarbs").textContent = "0g";
+          return;
+        }
+
+        let totalCal = 0,
+          totalP = 0,
+          totalC = 0;
+        container.innerHTML = todayMeals
+          .map((m) => {
+            const v = JSON.parse(m.value || "{}");
+            totalCal += v.calories || 0;
+            totalP += v.protein || 0;
+            totalC += v.carbs || 0;
+            return `
+          <div class="flex items-center justify-between p-3 bg-white/5 rounded-xl">
+            <div>
+              <div class="font-semibold text-sm">${m.name}</div>
+              <div class="text-xs text-gray-500">${v.calories} cal • P${v.protein}g C${v.carbs}g</div>
+            </div>
+            <button onclick="requestDelete('${m.__backendId}')" class="p-1.5 hover:bg-red-600/20 rounded-lg transition">
+              <i data-lucide="x" class="w-3.5 h-3.5 text-gray-500"></i>
+            </button>
+          </div>`;
+          })
+          .join("");
+
+        document.getElementById("totalCalories").textContent = totalCal;
+        document.getElementById("totalProtein").textContent = totalP + "g";
+        document.getElementById("totalCarbs").textContent = totalC + "g";
+        lucide.createIcons();
+      }
+
+      // ==================== PROGRESS ====================
+      async function logProgress(e) {
+        e.preventDefault();
+        if (allData.length >= 999) {
+          showToast("Storage limit reached!", "error");
+          return;
+        }
+
+        const weight = document.getElementById("logWeight").value;
+        const bf = document.getElementById("logBodyFat").value;
+        const chest = document.getElementById("logChest").value;
+        const waist = document.getElementById("logWaist").value;
+        const arms = document.getElementById("logArms").value;
+
+        if (!weight && !bf) {
+          showToast("Enter at least weight or body fat", "error");
+          return;
+        }
+
+        const btn = document.getElementById("logProgressBtn");
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        const result = await window.dataSdk.create({
+          type: "progress",
+          name: "Body Stats",
+          value: JSON.stringify({
+            weight: parseFloat(weight) || 0,
+            bodyFat: parseFloat(bf) || 0,
+            chest: parseFloat(chest) || 0,
+            waist: parseFloat(waist) || 0,
+            arms: parseFloat(arms) || 0,
+          }),
+          date: new Date().toISOString(),
+          completed: true,
+          category: "progress",
+        });
+
+        btn.disabled = false;
+        btn.innerHTML =
+          '<i data-lucide="save" class="w-4 h-4"></i> Save Progress';
+        lucide.createIcons();
+
+        if (result.isOk) {
+          showToast("Progress saved!");
+          e.target.reset();
+        } else showToast("Failed to save", "error");
+      }
+
+      function renderProgressHistory() {
+        const entries = allData
+          .filter((d) => d.type === "progress")
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        const container = document.getElementById("progressHistory");
+
+        if (!entries.length) {
+          container.innerHTML =
+            '<div class="text-center text-gray-600 py-8 text-sm">No progress entries yet</div>';
+          document.getElementById("weightChart").innerHTML =
+            '<div class="text-center text-gray-600 py-12 text-sm">Log your weight to see trends</div>';
+          return;
+        }
+
+        container.innerHTML = entries
+          .slice(0, 10)
+          .map((e) => {
+            const v = JSON.parse(e.value || "{}");
+            return `
+          <div class="flex items-center justify-between p-4 bg-white/5 border border-white/5 rounded-xl">
+            <div class="flex-1">
+              <div class="text-xs text-gray-500 font-mono mb-1">${new Date(e.date).toLocaleDateString()}</div>
+              <div class="flex flex-wrap gap-3 text-sm">
+                ${v.weight ? `<span>⚖️ ${v.weight} lbs</span>` : ""}
+                ${v.bodyFat ? `<span>📊 ${v.bodyFat}%</span>` : ""}
+                ${v.chest ? `<span>💪 Chest: ${v.chest}"</span>` : ""}
+                ${v.waist ? `<span>📏 Waist: ${v.waist}"</span>` : ""}
+                ${v.arms ? `<span>💪 Arms: ${v.arms}"</span>` : ""}
+              </div>
+            </div>
+            <button onclick="requestDelete('${e.__backendId}')" class="p-2 hover:bg-red-600/20 rounded-lg transition">
+              <i data-lucide="trash-2" class="w-4 h-4 text-gray-500"></i>
+            </button>
+          </div>`;
+          })
+          .join("");
+        lucide.createIcons();
+
+        // Render weight chart
+        renderWeightChart(entries);
+      }
+
+      function renderWeightChart(entries) {
+        const weights = entries
+          .filter((e) => {
+            const v = JSON.parse(e.value || "{}");
+            return v.weight > 0;
+          })
+          .slice(0, 12)
+          .reverse();
+
+        if (weights.length < 2) {
+          document.getElementById("weightChart").innerHTML =
+            '<div class="text-center text-gray-600 py-12 text-sm">Need at least 2 entries for chart</div>';
+          return;
+        }
+
+        const vals = weights.map((w) => JSON.parse(w.value).weight);
+        const min = Math.min(...vals) - 5;
+        const max = Math.max(...vals) + 5;
+        const range = max - min || 1;
+
+        const chartHTML = `
+        <div class="flex items-end gap-1 h-[180px]">
+          ${vals
+            .map((v, i) => {
+              const h = ((v - min) / range) * 150 + 20;
+              const date = new Date(weights[i].date).toLocaleDateString("en", {
+                month: "short",
+                day: "numeric",
+              });
+              return `
+              <div class="flex-1 flex flex-col items-center gap-1 group">
+                <div class="text-xs text-orange-500 font-mono opacity-0 group-hover:opacity-100 transition">${v}</div>
+                <div class="w-full bg-gradient-to-t from-orange-600 to-orange-400 rounded-t-md transition-all hover:from-orange-500 hover:to-orange-300" style="height:${h}px"></div>
+                <div class="text-[9px] text-gray-600 font-mono">${date}</div>
+              </div>`;
+            })
+            .join("")}
+        </div>
+        <div class="mt-2 text-center text-xs text-gray-500">
+          ${vals[vals.length - 1] > vals[0] ? "📈 Gained" : "📉 Lost"} ${Math.abs(vals[vals.length - 1] - vals[0]).toFixed(1)} lbs
+        </div>
+      `;
+        document.getElementById("weightChart").innerHTML = chartHTML;
+      }
+
+      // ==================== ACHIEVEMENTS ====================
+      function renderAchievements() {
+        const workouts = allData.filter((d) => d.type === "workout").length;
+        const meals = allData.filter((d) => d.type === "meal").length;
+        const progressEntries = allData.filter(
+          (d) => d.type === "progress",
+        ).length;
+
+        const achievements = [
+          { icon: "🏋️", name: "First Workout", unlocked: workouts >= 1 },
+          { icon: "🔥", name: "5 Workouts", unlocked: workouts >= 5 },
+          { icon: "💎", name: "10 Workouts", unlocked: workouts >= 10 },
+          { icon: "🥗", name: "First Meal", unlocked: meals >= 1 },
+          { icon: "🍽️", name: "10 Meals", unlocked: meals >= 10 },
+          {
+            icon: "📊",
+            name: "First Check-in",
+            unlocked: progressEntries >= 1,
+          },
+          { icon: "📈", name: "5 Check-ins", unlocked: progressEntries >= 5 },
+          { icon: "⭐", name: "Dedicated", unlocked: allData.length >= 20 },
+        ];
+
+        document.getElementById("achievementsList").innerHTML = achievements
+          .map(
+            (a) => `
+        <div class="p-4 rounded-xl text-center card-hover ${a.unlocked ? "bg-orange-600/10 border border-orange-600/20" : "bg-white/5 border border-white/5 opacity-40"}">
+          <div class="text-2xl mb-1">${a.icon}</div>
+          <div class="text-xs font-semibold">${a.name}</div>
+          <div class="text-[10px] ${a.unlocked ? "text-orange-400" : "text-gray-600"} font-mono mt-1">${a.unlocked ? "UNLOCKED" : "LOCKED"}</div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      // ==================== AI COACH CHAT ====================
+      const aiResponses = {
+        "pre-workout":
+          "Great question! Eat a balanced meal 2-3 hours before training: complex carbs (oatmeal, rice), lean protein (chicken, eggs), and minimal fat. For a quick snack 30-60 min before, try a banana with peanut butter or a small protein shake. Stay hydrated with 16-20oz of water!",
+        squat:
+          "Key squat form tips:\n\n1. **Feet shoulder-width**, toes slightly out\n2. **Chest up**, core braced\n3. **Break at hips first**, sit back like into a chair\n4. **Knees track over toes** (not caving in)\n5. **Depth**: thighs parallel or below\n6. **Drive through heels** on the way up\n\nStart with bodyweight to nail the pattern!",
+        rest: "Recovery is when gains happen! Here's the guide:\n\n• **Beginners**: 2-3 rest days/week\n• **Intermediate**: 1-2 rest days/week\n• **Advanced**: 1 rest day/week (active recovery)\n\nSigns you need rest: persistent fatigue, declining performance, poor sleep, or joint pain. Listen to your body!",
+        supplements:
+          "Evidence-based supplement stack:\n\n1. **Creatine Monohydrate** (5g/day) - Best researched, improves strength & size\n2. **Whey Protein** - Convenient way to hit protein goals\n3. **Vitamin D** (2000-5000 IU) - Most people are deficient\n4. **Omega-3 Fish Oil** - Anti-inflammatory, heart health\n5. **Caffeine** (pre-workout) - Proven performance enhancer\n\nFood first, supplements second!",
+        lose: "Fat loss fundamentals:\n\n1. **Caloric deficit** of 300-500 cal/day\n2. **High protein** (0.8-1g per lb bodyweight)\n3. **Resistance training** 3-4x/week to preserve muscle\n4. **Cardio** 2-3x/week (HIIT or steady-state)\n5. **Sleep** 7-9 hours\n6. **Track everything** - what gets measured gets managed\n\nAim for 1-2 lbs/week loss. Patience is key!",
+        muscle:
+          "Building muscle requires:\n\n1. **Progressive overload** - gradually increase weight/reps\n2. **Surplus calories** (+300-500 cal/day)\n3. **Protein** (1-1.2g per lb bodyweight)\n4. **Train each muscle 2x/week**\n5. **Compound movements** first (squat, bench, deadlift, rows)\n6. **8-12 rep range** for hypertrophy\n7. **Sleep 7-9 hours** - that's when you grow!\n\nConsistency beats perfection!",
+        default:
+          "That's a great question! Here's what I'd recommend:\n\n1. **Stay consistent** with your training schedule\n2. **Progressive overload** is the key to results\n3. **Nutrition** accounts for 70-80% of your results\n4. **Sleep and recovery** are just as important as training\n5. **Track your progress** to stay motivated\n\nWant me to go deeper on any specific topic? I can help with workouts, nutrition, form, recovery, or any fitness topic!",
+      };
+
+      function getAIResponse(question) {
+        const q = question.toLowerCase();
+        if (
+          q.includes("eat before") ||
+          q.includes("pre-workout") ||
+          q.includes("before workout")
+        )
+          return aiResponses["pre-workout"];
+        if (q.includes("squat") || q.includes("form"))
+          return aiResponses["squat"];
+        if (
+          q.includes("rest") ||
+          q.includes("recovery") ||
+          q.includes("off day")
+        )
+          return aiResponses["rest"];
+        if (
+          q.includes("supplement") ||
+          q.includes("creatine") ||
+          q.includes("protein powder")
+        )
+          return aiResponses["supplements"];
+        if (
+          q.includes("lose") ||
+          q.includes("fat") ||
+          q.includes("cut") ||
+          q.includes("weight loss")
+        )
+          return aiResponses["lose"];
+        if (
+          q.includes("muscle") ||
+          q.includes("gain") ||
+          q.includes("bulk") ||
+          q.includes("build")
+        )
+          return aiResponses["muscle"];
+        return aiResponses["default"];
+      }
+
+      function askQuickQuestion(question) {
+        document.getElementById("chatInput").value = question;
+        sendMessage(new Event("submit"));
+      }
+
+      function sendMessage(e) {
+        e.preventDefault();
+        const input = document.getElementById("chatInput");
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        const container = document.getElementById("chatMessages");
+
+        // User message
+        container.innerHTML += `
+        <div class="flex gap-3 justify-end anim-slide-in">
+          <div class="bg-orange-600/20 rounded-xl rounded-tr-none px-4 py-3 max-w-[80%]">
+            <p class="text-sm">${msg}</p>
+          </div>
+          <div class="w-8 h-8 bg-white/10 rounded-lg flex-shrink-0 flex items-center justify-center">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </div>
+        </div>
+      `;
+
+        // Typing indicator
+        container.innerHTML += `
+        <div class="flex gap-3 anim-slide-in" id="typingIndicator">
+          <div class="w-8 h-8 bg-orange-600 rounded-lg flex-shrink-0 flex items-center justify-center">
+            <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+          </div>
+          <div class="bg-white/5 rounded-xl rounded-tl-none px-4 py-3">
+            <div class="flex gap-1">
+              <span class="typing-dot w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+              <span class="typing-dot w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+              <span class="typing-dot w-2 h-2 bg-gray-400 rounded-full inline-block"></span>
+            </div>
+          </div>
+        </div>
+      `;
+
+        input.value = "";
+        container.scrollTop = container.scrollHeight;
+        lucide.createIcons();
+
+        // Simulate AI response
+        setTimeout(() => {
+          const typing = document.getElementById("typingIndicator");
+          if (typing) typing.remove();
+
+          const response = getAIResponse(msg);
+          const formatted = response
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n/g, "<br>");
+
+          container.innerHTML += `
+          <div class="flex gap-3 anim-slide-in">
+            <div class="w-8 h-8 bg-orange-600 rounded-lg flex-shrink-0 flex items-center justify-center">
+              <i data-lucide="bot" class="w-4 h-4 text-white"></i>
+            </div>
+            <div class="bg-white/5 rounded-xl rounded-tl-none px-4 py-3 max-w-[80%]">
+              <p class="text-sm text-gray-300 leading-relaxed">${formatted}</p>
+            </div>
+          </div>
+        `;
+          container.scrollTop = container.scrollHeight;
+          lucide.createIcons();
+        }, 1200);
+      }
+
+      // ==================== DELETE MODAL ====================
+      function requestDelete(backendId) {
+        pendingDeleteRecord = allData.find((d) => d.__backendId === backendId);
+        if (pendingDeleteRecord)
+          document.getElementById("deleteModal").classList.add("show");
+      }
+
+      function closeDeleteModal() {
+        document.getElementById("deleteModal").classList.remove("show");
+        pendingDeleteRecord = null;
+      }
+
+      async function confirmDelete() {
+        if (!pendingDeleteRecord) return;
+        closeDeleteModal();
+        const result = await window.dataSdk.delete(pendingDeleteRecord);
+        if (result.isOk) showToast("Entry deleted");
+        else showToast("Failed to delete", "error");
+      }
+
+      // ==================== INIT ====================
+      lucide.createIcons();
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9efd0a07c3b90abd',t:'MTc3Njc4MTMyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
